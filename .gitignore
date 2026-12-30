@@ -18,3 +18,10 @@ __pycache__/
 # 与本项目无关的本地研究资料
 中国固定资产投资结构性转折与_new质生产力_传导困境_判断版.docx
 全国固定资产投资月度数据_2020-2026.xlsx
+build/
+.workbuddy/
+data/_backup_*/
+data/.update*/
+data/.update.lock
+.venv/
+.pytest_cache/

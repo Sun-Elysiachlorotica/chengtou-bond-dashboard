@@ -12,6 +12,7 @@
 
 from __future__ import annotations
 
+import argparse
 import json
 import re
 import time
@@ -21,7 +22,12 @@ from pathlib import Path
 import pandas as pd
 import requests
 
-BASE_DIR = Path(__file__).resolve().parent.parent
+if __package__:
+    from .storage import APP_HOME, write_csv
+else:
+    from storage import APP_HOME, write_csv
+
+BASE_DIR = APP_HOME
 OUTPUT_PATH = BASE_DIR / "data" / "bonds_exchange_all.csv"
 GEO_PATH = Path(__file__).resolve().parent / "pca-code.json"
 
@@ -575,6 +581,13 @@ def szse_to_app_row(record: dict, geo: GeoIndex) -> dict | None:
 
 
 def main() -> None:
+    global AS_OF
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--asof", default=None, metavar="YYYY-MM-DD", help="数据截止日，默认今天")
+    args = parser.parse_args()
+    if args.asof:
+        AS_OF = datetime.strptime(args.asof, "%Y-%m-%d").date()
+
     if not GEO_PATH.exists():
         raise SystemExit(f"缺少行政区划数据：{GEO_PATH}")
     geo = GeoIndex(GEO_PATH)
@@ -589,19 +602,18 @@ def main() -> None:
         if row:
             rows.append(row)
 
+    # 截止日之后才发行的债券不计入该时点快照
+    rows = [row for row in rows if not row["发行日"] or row["发行日"] <= AS_OF.isoformat()]
+
     output = pd.DataFrame(rows)
     if output.empty:
         raise SystemExit("没有筛选到符合条件的债券，请检查接口或筛选条件。")
 
-    output["_dedupe"] = (
-        output["发行人"] + "|" + output["起息日"] + "|" + output["到期日"] + "|" + output["发行规模(亿元)"].astype(str)
-    )
-    output = output.drop_duplicates(subset=["债券代码"]).drop_duplicates(subset=["_dedupe"])
-    output = output.drop(columns=["_dedupe", "_method"])
-
+    # 不按相同规模和日期直接删除异券，跨市场候选交由看板复核。
+    output = output.drop_duplicates(["数据来源", "债券代码", "发行人", "起息日"]).drop(columns=["_method"])
     output = output.sort_values(["省份", "城市", "发行人", "起息日", "到期日"]).reset_index(drop=True)
     OUTPUT_PATH.parent.mkdir(parents=True, exist_ok=True)
-    output.to_csv(OUTPUT_PATH, index=False, encoding="utf-8-sig")
+    write_csv(output, OUTPUT_PATH)
 
     outstanding = (output["状态"] == "存续").sum()
     print(f"\n已写入 {OUTPUT_PATH}")

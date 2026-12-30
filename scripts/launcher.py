@@ -7,6 +7,8 @@
 from __future__ import annotations
 
 import os
+import runpy
+import traceback
 import socket
 import sys
 import tempfile
@@ -55,6 +57,26 @@ def reuse_running_instance() -> bool:
 
 def main() -> None:
     base = resource_dir()
+    if getattr(sys, "frozen", False) and sys.argv[1:2] == ["--bond-task"]:
+        allowed = {"fetch_mtn.py", "fetch_standard_bonds.py", "fetch_exchange_bonds.py",
+                   "fetch_exchange_abs.py", "fetch_sse_zhejiang.py", "export_html.py"}
+        if len(sys.argv) < 3 or sys.argv[2] not in allowed:
+            raise SystemExit(2)
+        script = base / "scripts" / sys.argv[2]
+        sys.path.insert(0, str(script.parent))
+        sys.argv = [str(script), *sys.argv[3:]]
+        with (Path(os.environ["BOND_APP_HOME"]) / "worker.log").open("a", encoding="utf-8", buffering=1) as log:
+            sys.stdout = sys.stderr = log
+            try:
+                runpy.run_path(str(script), run_name="__main__")
+            except SystemExit as exc:
+                if exc.code:
+                    print(exc)
+                    raise SystemExit(1)
+            except Exception:
+                traceback.print_exc()
+                raise SystemExit(1)
+        return
     app_path = base / "app.py"
     if not app_path.exists():
         raise SystemExit(f"找不到应用文件：{app_path}")

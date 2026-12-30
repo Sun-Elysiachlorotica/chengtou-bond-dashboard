@@ -20,7 +20,12 @@ from pathlib import Path
 import pandas as pd
 import requests
 
-BASE_DIR = Path(__file__).resolve().parent.parent
+if __package__:
+    from .storage import APP_HOME, write_csv
+else:
+    from storage import APP_HOME, write_csv
+
+BASE_DIR = APP_HOME
 OUTPUT_PATH = BASE_DIR / "data" / "bonds_zhejiang_sse.csv"
 
 API_URL = "https://query.sse.com.cn/sseQuery/commonSoaQuery.do"
@@ -372,7 +377,7 @@ def main() -> None:
         raise SystemExit("没有筛选到符合条件的债券，请检查接口或筛选条件。")
     output = output.sort_values(["城市", "发行人", "起息日", "到期日"]).reset_index(drop=True)
     OUTPUT_PATH.parent.mkdir(parents=True, exist_ok=True)
-    output.to_csv(OUTPUT_PATH, index=False, encoding="utf-8-sig")
+    write_csv(output, OUTPUT_PATH)
 
     outstanding = (output["状态"] == "存续").sum()
     print(f"已写入 {OUTPUT_PATH}")

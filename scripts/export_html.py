@@ -13,13 +13,20 @@ from pathlib import Path
 
 import pandas as pd
 
-BASE_DIR = Path(__file__).resolve().parent.parent
+if __package__:
+    from .sources import NATIONAL
+    from .storage import APP_HOME
+else:
+    from sources import NATIONAL
+    from storage import APP_HOME
+
+BASE_DIR = APP_HOME
 SCRIPT_DIR = Path(__file__).resolve().parent
 TEMPLATE = SCRIPT_DIR / "dashboard_template.html"
 ECHARTS = SCRIPT_DIR / "echarts.min.js"
 OUTPUT = BASE_DIR / "城投债看板.html"
 
-DATA_FILES = ["data/bonds_exchange_all.csv", "data/bonds_mtn.csv"]
+DATA_FILES = [f"data/{name}" for name in NATIONAL]
 
 
 def to_int_date(series: pd.Series) -> list[int]:
@@ -42,8 +49,10 @@ def load() -> pd.DataFrame:
     for rel in DATA_FILES:
         path = BASE_DIR / rel
         if not path.exists():
-            raise SystemExit(f"缺少数据文件：{path}")
+            continue
         frames.append(pd.read_csv(path, encoding="utf-8-sig", dtype={"债券代码": str}))
+    if not frames:
+        raise SystemExit("缺少数据文件，请先运行抓取脚本")
     df = pd.concat(frames, ignore_index=True)
 
     df = df[df["是否城投"].astype(str).str.strip() == "是"]
@@ -102,7 +111,7 @@ def build_payload(df: pd.DataFrame) -> dict:
 
     amounts = pd.to_numeric(df["发行规模(亿元)"], errors="coerce")
     coupons = pd.to_numeric(df["票面利率(%)"], errors="coerce")
-    vdate = to_int_date(df["起息日"])
+    vdate = to_int_date(df["起息日"].fillna(df["发行日"]))
     mdate = to_int_date(df["到期日"])
     put = to_int_date(df["回售日"])
     repay = to_int_date(df["实际兑付日"])
@@ -114,8 +123,8 @@ def build_payload(df: pd.DataFrame) -> dict:
 
     rows = []
     for i in range(len(df)):
-        amount = 0.0 if pd.isna(amounts.iat[i]) else round(float(amounts.iat[i]), 2)
-        coupon = 0.0 if pd.isna(coupons.iat[i]) else round(float(coupons.iat[i]), 3)
+        amount = None if pd.isna(amounts.iat[i]) else float(amounts.iat[i])
+        coupon = None if pd.isna(coupons.iat[i]) else float(coupons.iat[i])
         rows.append([
             bond_codes[i], bond_names[i], issuer_row[i], prov_idx[prov_values[i]], city_idx_list[i],
             districts[i], level_row[i], type_row[i], amount, coupon,
@@ -128,6 +137,7 @@ def build_payload(df: pd.DataFrame) -> dict:
 
     return {
         "asof": asof,
+        "oldest": min((day for day in to_int_date(df["数据截止日"]) if day), default=asof),
         "prov": provs,
         "city": city_names,
         "cityProv": city_prov,

@@ -10,9 +10,23 @@ datas = [
     ("app.py", "."),
     ("data/bonds_exchange_all.csv", "data"),
     ("data/bonds_mtn.csv", "data"),
+    ("data/bonds_scp.csv", "data"),
+    ("data/bonds_cp.csv", "data"),
+    ("data/bonds_abn.csv", "data"),
+    ("data/bonds_green.csv", "data"),
+    ("data/bonds_prbond.csv", "data"),
+    ("data/bonds_abs_exchange.csv", "data"),
     ("data/bonds_zhejiang_sse.csv", "data"),
     ("data/bonds_sample.csv", "data"),
+    ("城投债看板.html", "."),
 ]
+
+# 一键更新按钮依赖的抓取脚本与行政区划数据（桌面版在独立子进程运行采集器）
+import glob as _glob
+for _py in _glob.glob("scripts/*.py"):
+    datas.append((_py, "scripts"))
+for asset in ("pca-code.json", "dashboard_template.html", "echarts.min.js"):
+    datas.append((f"scripts/{asset}", "scripts"))
 
 # 只取运行必需的静态资源，避免把测试数据打进包里
 datas += collect_data_files("streamlit")
@@ -33,6 +47,7 @@ def _skip_tests(name: str) -> bool:
 hiddenimports = collect_submodules("streamlit", filter=_skip_tests)
 hiddenimports += collect_submodules("pyarrow", filter=_skip_tests)
 hiddenimports += [
+    "bond_core", "scripts.sources", "scripts.update_all", "filelock", "requests",
     "plotly.express",
     "plotly.graph_objects",
     "pandas",

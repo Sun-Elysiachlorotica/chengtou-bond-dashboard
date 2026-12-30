@@ -28,6 +28,52 @@
     border-radius:50%;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.5);
     font-size:10px;font-weight:700;letter-spacing:.3px;vertical-align:3px;margin-left:9px;}
   header p{margin:4px 0 0;font-size:12px;color:rgba(255,255,255,.85);}
+  .hdr-row{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;}
+  .btn-update{display:inline-flex;align-items:center;gap:7px;flex-shrink:0;
+    background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.6);
+    border-radius:9px;padding:9px 15px;font-size:13px;font-weight:600;cursor:pointer;
+    font-family:inherit;transition:.18s;white-space:nowrap;}
+  .btn-update:hover{background:rgba(255,255,255,.3);}
+  .btn-update:disabled{opacity:.55;cursor:default;}
+  .btn-update .dot{width:8px;height:8px;border-radius:50%;background:#7CFFB2;box-shadow:0 0 0 3px rgba(124,255,178,.25);}
+  /* 更新进度面板 */
+  .overlay{position:fixed;inset:0;z-index:100;background:rgba(15,23,42,.5);
+    display:none;align-items:center;justify-content:center;padding:20px;}
+  .overlay.on{display:flex;}
+  .panel{background:#fff;border-radius:16px;width:min(680px,100%);max-height:86vh;
+    display:flex;flex-direction:column;overflow:hidden;box-shadow:0 24px 64px rgba(0,0,0,.28);}
+  .panel-hd{padding:18px 22px;border-bottom:1px solid var(--line);
+    display:flex;align-items:center;justify-content:space-between;}
+  .panel-hd h3{margin:0;font-size:17px;font-weight:700;}
+  .panel-hd .sub{font-size:12px;color:var(--ink3);margin-top:3px;}
+  .panel-x{border:0;background:none;font-size:24px;line-height:1;color:var(--ink3);cursor:pointer;padding:2px 6px;}
+  .panel-bd{padding:18px 22px;overflow:auto;flex:1;}
+  .step-badge{display:inline-flex;align-items:center;gap:8px;background:var(--blue-l);color:var(--blue);
+    border-radius:8px;padding:8px 12px;font-size:13px;font-weight:600;margin-bottom:14px;}
+  .step-badge .spin{width:13px;height:13px;border:2px solid var(--blue);border-top-color:transparent;
+    border-radius:50%;animation:spin .8s linear infinite;}
+  @keyframes spin{to{transform:rotate(360deg);}}
+  .pbar{height:8px;background:var(--line);border-radius:6px;overflow:hidden;margin-bottom:6px;}
+  .pbar i{display:block;height:100%;background:linear-gradient(90deg,#2F6BFF,#5B8CFF);
+    width:0;transition:width .4s ease;}
+  .pbar-txt{font-size:12px;color:var(--ink3);margin-bottom:16px;}
+  .console{background:#0E1726;color:#C8D3E6;border-radius:10px;padding:14px;
+    font-family:Consolas,"SF Mono",Monaco,monospace;font-size:12px;line-height:1.65;
+    white-space:pre-wrap;word-break:break-all;max-height:44vh;overflow:auto;min-height:160px;}
+  .console .ok{color:#7CFFB2;}
+  .console .warn{color:#FFCE7C;}
+  .console .err{color:#FF8B8B;}
+  .panel-ft{padding:14px 22px;border-top:1px solid var(--line);display:flex;
+    align-items:center;justify-content:space-between;gap:12px;}
+  .panel-ft .hint{font-size:12px;color:var(--ink3);}
+  .panel-ft .hint b{color:var(--ink2);}
+  .btn-primary{background:var(--blue);color:#fff;border:0;border-radius:9px;
+    padding:9px 18px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;}
+  .btn-primary:hover{background:#2459E6;}
+  .btn-primary:disabled{opacity:.5;cursor:default;}
+  .btn-ghost{background:#fff;color:var(--ink2);border:1px solid var(--line);border-radius:9px;
+    padding:9px 18px;font-size:13px;cursor:pointer;font-family:inherit;}
+  .btn-ghost:hover{background:var(--bg);}
   .tabs{position:sticky;top:0;z-index:20;background:#fff;border-bottom:1px solid var(--line);
     display:flex;gap:2px;overflow-x:auto;padding:0 8px;}
   .tabs button{border:0;background:none;padding:12px 14px;font-size:14px;color:var(--ink3);
@@ -74,6 +120,21 @@
   summary{cursor:pointer;font-size:13px;color:var(--ink2);font-weight:600;}
   details ul{margin:8px 0 0;padding-left:18px;color:var(--ink3);font-size:12px;}
   details li{margin-bottom:3px;}
+  header{background:linear-gradient(110deg,#0c294c,#164779 65%,#18636f);}
+  .tabs{padding:0 max(8px,calc((100% - 1370px)/2));}
+  .filters{padding:18px 0;}
+  .kpi,.horizon{font-variant-numeric:tabular-nums;}
+  .kpi{background:#fff;border-radius:8px;}
+  .kpi:first-child{background:#eff6ff;border-color:#bed7f7;color:#14477f;}
+  .kpi .v{font-size:clamp(16px,1.5vw,22px);}
+  .horizon{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;background:#f1f7f9;
+    border-left:4px solid #147974;padding:16px 18px;border-radius:6px;color:#244462;}
+  .horizon b{display:block;font-size:18px;color:#125f60;}
+  .quality{margin:10px 0 18px;font-size:13px;color:#475970;}
+  .charts{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:14px;}
+  .charts .card{min-width:0;}
+  .charts .chart{height:350px;}
+  @media (max-width:980px){.charts{grid-template-columns:100%;}.horizon{grid-template-columns:repeat(2,1fr);}}
   @media (max-width:640px){
     h1{font-size:18px;} .kpi .v{font-size:16px;} .chart{height:240px;}
     .filters{gap:8px;} select{max-width:150px;}
@@ -93,9 +154,16 @@
 <div class="wm">孙海天 · sunhaitian@zju.edu.cn</div>
 <header>
   <div class="wrap">
-    <h1>城投债看板<span class="zju" title="Zhejiang University">ZJU</span></h1>
-    <p>交易所公司债 / 企业债 + 银行间中期票据 · 数据截止 <span id="asof">—</span> · 离线快照</p>
-    <p>制作：孙海天 · sunhaitian@zju.edu.cn</p>
+    <div class="hdr-row">
+      <div>
+        <h1>城投债看板<span class="zju" title="Zhejiang University">ZJU</span></h1>
+        <p>交易所公司债 / 企业债 / 企业ABS + 银行间中票 / 超短融 / 短融 / ABN / 绿债 / 项目收益债 · 数据截止 <span id="asof">—</span> · 离线快照</p>
+        <p>制作：孙海天 · sunhaitian@zju.edu.cn</p>
+      </div>
+      <button class="btn-update" id="btnUpdate" onclick="openUpdatePanel()" title="抓取全部品种数据并重建看板">
+        <span class="dot"></span><span id="btnUpdateText">一键更新</span>
+      </button>
+    </div>
   </div>
 </header>
 
@@ -110,7 +178,7 @@
   <div class="filters">
     <div><label>省份</label><select id="f-prov"></select></div>
     <div><label>城市</label><select id="f-city"></select></div>
-    <label class="chk"><input type="checkbox" id="f-priv"> 含私募债</label>
+    <label class="chk"><input type="checkbox" id="f-priv" checked> 含私募债</label>
     <div><label>到期口径</label><select id="f-basis">
       <option value="m">到期日</option><option value="p">回售行权日</option></select></div>
     <span class="muted" id="scope"></span>
@@ -119,8 +187,11 @@
   <!-- 总览 -->
   <section class="page on" id="p1">
     <div class="kpis" id="kpis"></div>
-    <div class="card"><h3>月末到期金额（未来 24 个月，亿元）</h3><div class="chart" id="c-month"></div></div>
-    <div class="card"><h3>省份存量余额 Top 15（亿元）</h3><div class="chart" id="c-prov"></div></div>
+    <div class="horizon" id="horizon"></div>
+    <div class="quality" id="quality"></div>
+    <div class="charts">
+    <div class="card"><h3>月度到期金额（未来 24 个月，亿元）</h3><div class="chart" id="c-month"></div></div>
+    <div class="card"><h3>省份存量余额 Top 15（亿元）</h3><div class="chart" id="c-prov"></div></div></div>
   </section>
 
   <!-- 城市全景 -->
@@ -156,7 +227,7 @@
     <div class="scroll">
       <table class="cal" id="t-cal"><thead></thead><tbody></tbody></table>
     </div>
-    <p class="muted">颜色越深表示该月到期金额越大；横屏查看更完整。</p>
+    <p class="muted">颜色越深表示到期金额越大。自截止日次日至对应月份同日，首尾月按实际天数截取。</p>
   </section>
 
   <!-- 明细 -->
@@ -182,17 +253,44 @@
   <details>
     <summary>数据说明与口径</summary>
     <ul>
-      <li>覆盖：上交所、深交所公司债/企业债 + 银行间中期票据（MTN），范围为 2016 年以来到期或存续的债券；不含短融、超短融、PPN、ABN 与境外债。</li>
+      <li>覆盖（广义标债，已排除非标）：交易所公司债/企业债 + 银行间中票（MTN）/超短融（SCP）/短融（CP）/ABN/绿色债务融资工具/项目收益债 + 交易所企业资产支持证券（ABS），范围为 2016 年以来到期或存续的债券；不含 PPN/定向工具（公开接口无）与境外债。</li>
       <li>城投名单按发行人名称关键词 + 注册地初筛，并排除央企，仍需人工复核。</li>
       <li>深交所列表仅含当前挂牌债券，历史已到期品种缺失；深交所不披露主承销商与评级。</li>
-      <li>中票明细来自中国货币网列表快照，最近一周新发品种可能滞后；历史覆盖自 2017 年到期起。</li>
-      <li>部分私募债未披露发行规模，金额留空但计入只数。</li>
+      <li>银行间新发可能滞后，短融与超短融早期记录可能缺失。疑似跨市场重复记录待核对，汇总未自动扣减。</li>
+      <li>存量余额按发行规模估算，假设到期一次还本。缺失金额只计只数，加权票面只使用已披露票面和规模的记录。</li>
       <li>城市按发行人注册地归属，不按募投项目所在地。</li>
       <li>本页为静态快照，数据截止日见页首；不构成投资建议。</li>
     </ul>
   </details>
 </div>
 <footer class="credit">© 2026 孙海天 · sunhaitian@zju.edu.cn · 数据来源于上交所、深交所、中国货币网公开披露，仅供研究参考，不构成投资建议</footer>
+
+<div class="overlay" id="updOverlay" role="dialog" aria-modal="true" aria-label="更新数据">
+  <div class="panel">
+    <div class="panel-hd">
+      <div>
+        <h3>一键更新数据</h3>
+        <div class="sub">抓取交易所 / 中票 / 超短融 / 短融 / ABN / 绿债 / 项目收益债 / 企业ABS / 浙江 全品种并重建看板</div>
+      </div>
+      <button class="panel-x" onclick="closeUpdatePanel()" aria-label="关闭">×</button>
+    </div>
+    <div class="panel-bd">
+      <div id="updPhase">
+        <div class="step-badge" id="updBadge"><span class="spin"></span><span id="updStep">正在连接更新服务…</span></div>
+        <div class="pbar"><i id="updBar"></i></div>
+        <div class="pbar-txt" id="updPct">准备中</div>
+      </div>
+      <div class="console" id="updConsole">连接本地更新服务后，抓取进度会实时显示在这里。</div>
+    </div>
+    <div class="panel-ft">
+      <div class="hint" id="updHint">更新完成后看板会自动刷新。</div>
+      <div>
+        <button class="btn-ghost" onclick="closeUpdatePanel()">关闭</button>
+        <button class="btn-primary" id="updStart" onclick="startUpdate()">开始更新</button>
+      </div>
+    </div>
+  </div>
+</div>
 
 <script>/*__ECHARTS__*/</script>
 <script>
@@ -207,7 +305,7 @@ const fmt = (v, d = 1) => (v == null || isNaN(v)) ? '—' : Number(v).toLocaleSt
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const dstr = n => n ? `${Math.floor(n/10000)}-${String(Math.floor(n/100)%100).padStart(2,'0')}-${String(n%100).padStart(2,'0')}` : '';
 
-let S = {prov: '', city: '', priv: false, basis: 'm', sortKey: 'bal', sortDir: -1, page: 1, kw: '', range: 24};
+let S = {prov: '', city: '', priv: true, basis: 'm', sortKey: 'bal', sortDir: -1, page: 1, kw: '', range: 24};
 
 function amt(r){ return r[8] || 0; }
 function repay(r){
@@ -221,8 +319,8 @@ function isOut(r){
 }
 function isF12(r){
   const rp = repay(r);
-  const end = addMonths(ASOF, 12);
-  return rp > ASOF && rp <= end;
+  const end = horizonEnd[12];
+  return isOut(r) && rp <= end;
 }
 function isYtdNew(r){ return r[10] >= YTD_START && r[10] <= ASOF; }
 function isYtdMat(r){
@@ -230,13 +328,14 @@ function isYtdMat(r){
   return rp >= YTD_START && rp <= ASOF;
 }
 function addMonths(n, m){
-  const d = new Date(Math.floor(n/10000), Math.floor(n/100)%100 - 1, n%100);
-  d.setMonth(d.getMonth() + m);
+  const y = Math.floor(n/10000), target = Math.floor(n/100)%100 - 1 + m;
+  const d = new Date(y, target, Math.min(n%100, new Date(y, target+1, 0).getDate()));
   return d.getFullYear()*10000 + (d.getMonth()+1)*100 + d.getDate();
 }
+const horizonEnd = Object.fromEntries([3,6,12,24,36].map(n => [n, addMonths(ASOF,n)]));
 function monthKeys(n){
   const out = [];
-  for (let i = 0; i < n; i++){
+  for (let i = 0; i <= n; i++){
     const t = AY*12 + (AM-1) + i;
     out.push({y: Math.floor(t/12), m: t%12+1});
   }
@@ -245,6 +344,7 @@ function monthKeys(n){
 
 function rows(){
   return D.b.filter(r =>
+    r[10] > 0 && r[10] <= ASOF &&
     (!S.prov || D.prov[r[3]] === S.prov) &&
     (S.city === '' || String(r[4]) === S.city) &&
     (S.priv || !r[13])
@@ -252,20 +352,23 @@ function rows(){
 }
 
 function metrics(list){
-  let bal=0, f12=0, yn=0, ym=0, outN=0, cw=0, ca=0;
+  let f3=0, f6=0, known=0, bal=0, f12=0, yn=0, ym=0, outN=0, cw=0, ca=0;
   const issuers = new Set();
   for (const r of list){
     issuers.add(r[2]);
     const a = amt(r);
     if (isOut(r)){
       outN++; bal += a;
-      if (r[9] > 0 && a > 0){ cw += r[9]*a; ca += a; }
+      if (a > 0) known++;
+      if (repay(r) <= horizonEnd[3]) f3 += a;
+      if (repay(r) <= horizonEnd[6]) f6 += a;
+      if (r[9] != null && a > 0){ cw += r[9]*a; ca += a; }
     }
     if (isF12(r)) f12 += a;
     if (isYtdNew(r)) yn += a;
     if (isYtdMat(r)) ym += a;
   }
-  return {bal, f12, yn, ym, outN, issuers: issuers.size, cp: ca ? cw/ca : 0};
+  return {bal, f3, f6, known, f12, yn, ym, outN, issuers: issuers.size, cp: ca ? cw/ca : 0};
 }
 
 function aggCity(list){
@@ -281,7 +384,7 @@ function aggCity(list){
     const a = amt(r);
     if (isOut(r)){
       o.count++; o.bal += a;
-      if (r[9] > 0 && a > 0){ o.cw += r[9]*a; o.ca += a; }
+      if (r[9] != null && a > 0){ o.cw += r[9]*a; o.ca += a; }
     }
     if (isF12(r)) o.f12 += a;
     if (isYtdNew(r)) o.yn += a;
@@ -291,16 +394,23 @@ function aggCity(list){
     city: D.city[o.city],
     prov: D.prov[o.prov],
     issuers: o.issuers.size, count: o.count, bal: o.bal, f12: o.f12,
-    yn: o.yn, ym: o.ym, net: o.yn - o.ym, cp: o.ca ? o.cw/o.ca : 0
+    yn: o.yn, ym: o.ym, net: o.yn - o.ym, cp: o.ca ? o.cw/o.ca : null
   }));
 }
 
-function renderKpis(list){
-  const m = metrics(list);
+function renderKpis(list, m){
+  const share = m.bal ? fmt(100*m.f12/m.bal) + '%' : '—';
+  $('#horizon').innerHTML = [
+    ['未来 3 个月到期',fmt(m.f3)+' 亿'], ['未来 6 个月到期',fmt(m.f6)+' 亿'],
+    ['一年内到期占比',share], ['存续规模披露率',m.outN ? fmt(m.known/m.outN*100)+'%' : '—']
+  ].map(([name,v]) => `<div>${name}<b>${v}</b></div>`).join('');
+  const stale = D.oldest && D.oldest < ASOF ? '来源截止日不一致，最早为 ' + dstr(D.oldest) + '。' : '';
+  $('#quality').textContent = stale + '存续债券中有 ' + (m.outN-m.known) +
+    ' 只缺少发行规模。余额按发行规模估算，假设到期一次还本。到期金额按滚动区间累计。';
   const provs = new Set(list.map(r => r[3])).size;
   const cities = new Set(list.map(r => r[4])).size;
   const kp = [
-    ['存量余额', fmt(m.bal), '亿元'],
+    ['估算存量余额', fmt(m.bal), '亿元'],
     ['未来 12 个月到期', fmt(m.f12), '亿元'],
     ['年初至今净融资', (m.yn - m.ym >= 0 ? '+' : '') + fmt(m.yn - m.ym), '亿元'],
     ['覆盖主体', fmt(m.issuers, 0), '家'],
@@ -320,7 +430,7 @@ function renderMonthChart(list){
   months.forEach((m, i) => idx.set(m.y*100 + m.m, i));
   for (const r of list){
     const rp = repay(r);
-    if (rp <= ASOF) continue;
+    if (rp <= ASOF || rp > horizonEnd[24]) continue;
     const i = idx.get(Math.floor(rp/100));
     if (i !== undefined) vals[i] += amt(r);
   }
@@ -347,7 +457,7 @@ function renderProvChart(list){
     .sort((a, b) => a[1] - b[1]).slice(-15);
   chartProv = chartProv || echarts.init($('#c-prov'));
   chartProv.setOption({
-    grid: {left: 12, right: 40, top: 8, bottom: 8, containLabel: true},
+    grid: {left: 12, right: 64, top: 8, bottom: 8, containLabel: true},
     tooltip: {trigger: 'axis', axisPointer: {type: 'shadow'}, valueFormatter: v => fmt(v) + ' 亿元'},
     xAxis: {type: 'value', axisLabel: {color: '#6B7280', fontSize: 11},
       splitLine: {lineStyle: {color: '#F1F4F9'}}},
@@ -374,7 +484,7 @@ function renderCityTable(list){
     <td>${fmt(r.bal)}</td><td>${fmt(r.f12)}</td>
     <td>${fmt(r.yn)}</td><td>${fmt(r.ym)}</td>
     <td style="color:${r.net >= 0 ? '#27AE60' : '#D64545'}">${(r.net>=0?'+':'') + fmt(r.net)}</td>
-    <td>${r.cp ? fmt(r.cp, 2) : '—'}</td></tr>`).join('');
+    <td>${r.cp != null ? fmt(r.cp, 2) : '—'}</td></tr>`).join('');
   return rows;
 }
 
@@ -386,12 +496,12 @@ function renderCalendar(list){
   const map = new Map();
   for (const r of list){
     const rp = repay(r);
-    if (rp <= ASOF) continue;
+    if (rp <= ASOF || rp > horizonEnd[S.range]) continue;
     const ri = Math.floor(rp/100);
     const mi = (Math.floor(ri/100)*12 + ri%100 - 1) - (AY*12 + AM - 1);
-    if (mi < 0 || mi >= S.range) continue;
+    if (mi < 0 || mi > S.range) continue;
     let o = map.get(r[4]);
-    if (!o){ o = {prov: r[3], v: new Array(S.range).fill(0)}; map.set(r[4], o); }
+    if (!o){ o = {prov: r[3], v: new Array(months.length).fill(0)}; map.set(r[4], o); }
     o.v[mi] += amt(r);
   }
   const rows = [...map.entries()].map(([c, o]) => ({
@@ -416,7 +526,7 @@ function renderBonds(list){
   const kw = S.kw.trim().toLowerCase();
   const flt = kw ? list.filter(r =>
     D.issuer[r[2]].toLowerCase().includes(kw) ||
-    String(r[0]).includes(kw) || String(r[1]).toLowerCase().includes(kw)) : list;
+    String(r[0]).toLowerCase().includes(kw) || String(r[1]).toLowerCase().includes(kw)) : list;
   const per = 50, pages = Math.max(1, Math.ceil(flt.length / per));
   if (S.page > pages) S.page = pages;
   const slice = flt.slice((S.page-1)*per, S.page*per);
@@ -424,7 +534,7 @@ function renderBonds(list){
     <td>${esc(r[0])}</td><td>${esc(r[1])}</td><td style="text-align:left">${esc(D.issuer[r[2]])}</td>
     <td>${esc(D.prov[r[3]])}</td><td>${esc(D.city[r[4]])}</td>
     <td>${esc(D.type[r[7]])}</td><td>${r[8] ? fmt(r[8], 2) : '—'}</td>
-    <td>${r[9] ? fmt(r[9], 2) : '—'}</td><td>${dstr(r[10])}</td><td>${dstr(repay(r))}</td>
+    <td>${r[9] != null ? fmt(r[9], 2) : '—'}</td><td>${dstr(r[10])}</td><td>${dstr(repay(r))}</td>
     <td>${isOut(r) ? '存续' : (repay(r) <= ASOF ? '已到期' : '未起息')}</td></tr>`).join('');
   $('#pg-info').textContent = `共 ${flt.length} 只 · 第 ${S.page}/${pages} 页`;
   return flt;
@@ -434,7 +544,7 @@ function renderAll(){
   const list = rows();
   const m = metrics(list);
   $('#scope').textContent = `筛选后 ${list.length} 只 · ${m.issuers} 家主体`;
-  renderKpis(list);
+  renderKpis(list, m);
   if ($('#p1').classList.contains('on')){ renderMonthChart(list); renderProvChart(list); }
   if ($('#p2').classList.contains('on')) renderCityTable(list);
   if ($('#p3').classList.contains('on')) calCache = renderCalendar(list);
@@ -477,7 +587,7 @@ document.querySelectorAll('#tabs button').forEach(btn => btn.addEventListener('c
   document.querySelectorAll('.page').forEach(p => p.classList.remove('on'));
   btn.classList.add('on');
   $('#' + btn.dataset.p).classList.add('on');
-  if (btn.dataset.p === 'p1'){ renderMonthChart(rows()); renderProvChart(rows()); }
+  if (btn.dataset.p === 'p1'){ renderMonthChart(rows()); renderProvChart(rows()); chartMonth.resize(); chartProv.resize(); }
   if (btn.dataset.p === 'p2') renderCityTable(rows());
   if (btn.dataset.p === 'p3') calCache = renderCalendar(rows());
   if (btn.dataset.p === 'p4') renderBonds(rows());
@@ -498,7 +608,7 @@ function downloadCSV(name, headers, data){
 $('#dl-city').addEventListener('click', () => {
   const cityRows = aggCity(rows());
   downloadCSV(`城市汇总_${STAMP}.csv`, ['城市','省份','发行人数','存续只数','存量余额','未来12月到期','年初至今新发','年初至今到期','净融资','加权票面'],
-    cityRows.map(r => [r.city, r.prov, r.issuers, r.count, r.bal.toFixed(2), r.f12.toFixed(2), r.yn.toFixed(2), r.ym.toFixed(2), r.net.toFixed(2), r.cp.toFixed(3)]));
+    cityRows.map(r => [r.city, r.prov, r.issuers, r.count, r.bal.toFixed(2), r.f12.toFixed(2), r.yn.toFixed(2), r.ym.toFixed(2), r.net.toFixed(2), r.cp == null ? "" : r.cp.toFixed(3)]));
 });
 
 $('#dl-cal').addEventListener('click', () => {
@@ -512,11 +622,16 @@ $('#dl-bonds').addEventListener('click', () => {
   const list = renderBonds(rows());
   downloadCSV(`债券明细_${STAMP}.csv`, ['债券代码','债券简称','发行人','省份','城市','区县','行政层级','债券类型','发行方式','发行规模(亿元)','票面利率(%)','起息日','到期日','状态'],
     list.map(r => [r[0], r[1], D.issuer[r[2]], D.prov[r[3]], D.city[r[4]], r[5], D.level[r[6]], D.type[r[7]],
-      D.method[r[19]] || '', r[8] || '', r[9] || '', dstr(r[10]), dstr(repay(r)), isOut(r) ? '存续' : '已到期']));
+      D.method[r[19]] || '', r[8] || '', r[9] ?? '', dstr(r[10]), dstr(repay(r)), isOut(r) ? '存续' : '已到期']));
 });
 
 /* --- 启动 --- */
 $('#asof').textContent = dstr(ASOF);
+$('#f-priv').checked = S.priv;
+if (!D.b.some(r => r[12] > 0)) {
+  $('#f-basis').disabled = true;
+  $('#f-basis').title = '此快照没有回售日数据';
+}
 fillProv();
 fillCity();
 renderAll();
@@ -524,6 +639,121 @@ window.addEventListener('resize', () => {
   if (chartMonth) chartMonth.resize();
   if (chartProv) chartProv.resize();
 });
+
+/* --- 一键更新：与本地 update_server.py 通信 --- */
+(function(){
+  const OVERLAY = $('#updOverlay'), CONSOLE = $('#updConsole'), START = $('#updStart');
+  const BADGE = $('#updBadge'), STEP = $('#updStep'), BAR = $('#updBar');
+  const PCT = $('#updPct'), HINT = $('#updHint'), BTN = $('#btnUpdate'), BTN_TXT = $('#btnUpdateText');
+  let pollTimer = null, lastLogCount = -1, doneHandled = false;
+
+  const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  const humanTime = iso => { if(!iso) return ''; const d = new Date(iso.replace(' ','T'));
+    return isNaN(d) ? iso : d.toLocaleString('zh-CN',{hour12:false}); };
+
+  function api(path, opts){
+    // 服务托管的页面走同源相对路径；file:// 打开的页面回退到本机固定端口
+    const base = (location.protocol === 'file:') ? 'http://127.0.0.1:8765' : '';
+    return fetch(base + path, opts);
+  }
+
+  function setBtn(running){
+    START.disabled = !!running;
+    START.textContent = running ? '更新中…' : '立即更新';
+    BTN_TXT.textContent = running ? '更新中…' : '一键更新';
+  }
+
+  function paint(s){
+    const st = s.status;
+    if(st === 'running'){
+      STEP.textContent = `第 ${s.step_index}/${s.total_steps} 步：${s.current_step || '处理中'}`;
+      const pct = s.total_steps ? Math.round(s.step_index / s.total_steps * 100) : 0;
+      BAR.style.width = pct + '%';
+      PCT.textContent = `整体进度 ${pct}% · 单步耗时可能数分钟，期间请勿关闭窗口`;
+      setBtn(true);
+    } else if(st === 'done'){
+      STEP.textContent = '全部完成';
+      BAR.style.width = '100%';
+      PCT.textContent = '数据已更新，看板即将刷新';
+      setBtn(false);
+      const d = s.data || {};
+      HINT.innerHTML = `<b style="color:var(--green)">✓ 更新完成</b> · 共 ${(d.bond_count||0).toLocaleString()} 只 · 截止 ${esc(d.asof||'—')} · 结束于 ${esc(humanTime(s.finished_at))}`;
+      if(!doneHandled && s.started_at && new Date(s.started_at).getTime() >= performance.timeOrigin - 1000){
+        doneHandled = true;
+        setTimeout(() => location.reload(), 1800);
+      }
+    } else if(st === 'error'){
+      STEP.textContent = '更新出错';
+      setBtn(false);
+      HINT.innerHTML = `<b style="color:#C0392B">✗ ${esc(s.error||'未知错误')}</b>`;
+    } else {
+      STEP.textContent = '服务就绪，等待开始';
+      BAR.style.width = '0%';
+      PCT.textContent = '点击“立即更新”开始抓取全部品种';
+      setBtn(false);
+    }
+
+    // 仅追加新增日志行，避免整屏重绘
+    const logs = s.logs || [];
+    if(logs.length !== lastLogCount){
+      const html = logs.map(line => {
+        let cls = '';
+        if(line.indexOf('✅') >= 0 || line.indexOf('✓') >= 0) cls = 'ok';
+        else if(line.indexOf('⚠') >= 0) cls = 'warn';
+        else if(line.indexOf('✗') >= 0) cls = 'err';
+        return `<div class="${cls}">${esc(line)}</div>`;
+      }).join('');
+      CONSOLE.innerHTML = html || '等待日志…';
+      CONSOLE.scrollTop = CONSOLE.scrollHeight;
+      lastLogCount = logs.length;
+    }
+    if((s.warnings||[]).length && st === 'done'){
+      HINT.innerHTML += ` <span style="color:#B7791F">（${s.warnings.length} 个品种未完成，详见日志）</span>`;
+    }
+  }
+
+  async function poll(){
+    try{
+      const r = await api('/api/status', {cache:'no-store'});
+      if(!r.ok) throw new Error('HTTP ' + r.status);
+      paint(await r.json());
+    }catch(e){
+      STEP.textContent = '无法连接更新服务';
+      CONSOLE.textContent = '请确认已运行项目目录下的【一键更新.bat】，服务启动后再点“一键更新”。\n\n' + e.message;
+      setBtn(true);
+    }
+  }
+
+  window.openUpdatePanel = function(){
+    OVERLAY.classList.add('on');
+    lastLogCount = -1;
+    poll();
+    clearInterval(pollTimer);
+    pollTimer = setInterval(poll, 2000);
+  };
+  window.closeUpdatePanel = function(){
+    OVERLAY.classList.remove('on');
+    clearInterval(pollTimer);
+    pollTimer = null;
+  };
+  window.startUpdate = async function(){
+    try{
+      const r = await api('/api/update', {method:'POST',headers:{'X-Bond-Update':'1'}});
+      let j; try{ j = await r.json(); }catch(_){ j = {}; }
+      if(!r.ok || j.ok === false){ alert(j.msg || '启动失败'); return; }
+      doneHandled = false;
+      lastLogCount = -1;
+      poll();
+    }catch(e){ alert('启动更新失败：' + e.message); }
+  };
+
+  // 页面加载时静默探测服务是否在线，在线则点亮按钮说明
+  api('/api/status', {cache:'no-store'}).then(r => r.ok ? r.json() : null).then(s => {
+    if(s){ BTN.title = '更新服务已连接 · 点击抓取全部品种并重建看板'; }
+  }).catch(() => {
+    BTN.title = '未检测到更新服务，请先运行【一键更新.bat】';
+  });
+})();
 </script>
 </body>
 </html>
