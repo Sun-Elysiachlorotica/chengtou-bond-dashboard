@@ -9,6 +9,7 @@ NATIONAL = {
     "bonds_abn.csv": "ABN",
     "bonds_green.csv": "绿债",
     "bonds_prbond.csv": "项目收益债",
+    "bonds_abs.csv": "银行间 ABS",
     "bonds_abs_exchange.csv": "交易所企业 ABS",
 }
 

@@ -25,3 +25,7 @@ data/.update*/
 data/.update.lock
 .venv/
 .pytest_cache/
+data/*.sqlite*
+data/.market.lock
+data/issuer_reviews.csv
+data/supplement.csv

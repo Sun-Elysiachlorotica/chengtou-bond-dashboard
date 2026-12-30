@@ -13,6 +13,10 @@ datas = [
     ("data/bonds_scp.csv", "data"),
     ("data/bonds_cp.csv", "data"),
     ("data/bonds_abn.csv", "data"),
+    ("data/bonds_abs.csv", "data"),
+    ("data/pending.csv", "data"),
+    ("scripts/issuer_seeds.csv", "scripts"),
+    ("scripts/public_records.csv", "scripts"),
     ("data/bonds_green.csv", "data"),
     ("data/bonds_prbond.csv", "data"),
     ("data/bonds_abs_exchange.csv", "data"),
@@ -47,7 +51,7 @@ def _skip_tests(name: str) -> bool:
 hiddenimports = collect_submodules("streamlit", filter=_skip_tests)
 hiddenimports += collect_submodules("pyarrow", filter=_skip_tests)
 hiddenimports += [
-    "bond_core", "scripts.sources", "scripts.update_all", "filelock", "requests",
+    "bond_core", "scripts.sources", "scripts.update_all", "scripts.universe", "sqlite3", "filelock", "requests",
     "plotly.express",
     "plotly.graph_objects",
     "pandas",

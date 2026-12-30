@@ -20,7 +20,8 @@ import webbrowser
 from datetime import datetime
 from pathlib import Path
 
-import pandas as pd
+import sqlite3
+from contextlib import closing
 import uvicorn
 from fastapi import FastAPI, Header
 from fastapi.middleware.cors import CORSMiddleware
@@ -34,15 +35,14 @@ DATA_DIR = BASE_DIR / "data"
 PORT = 8765
 MAX_LOG_LINES = 800
 if __package__:
-    from .sources import NATIONAL
+    from .universe import database, signature
     from .update_all import run
 else:
-    from sources import NATIONAL
+    from universe import database, signature
     from update_all import run
 
-SNAPSHOT_FILES = tuple(NATIONAL)
 
-app = FastAPI(title="城投债看板更新服务")
+app = FastAPI(title="地方国企债务看板更新服务")
 # 允许 file:// 直接打开的看板也能调用本机接口（origin 为 null）
 app.add_middleware(
     CORSMiddleware,
@@ -77,25 +77,14 @@ def log(msg: str) -> None:
 
 def data_snapshot() -> dict:
     """统计数据文件当前债券数与截止日；文件未变时命中缓存，避免频繁读盘。"""
-    paths = [DATA_DIR / name for name in SNAPSHOT_FILES if (DATA_DIR / name).exists()]
     try:
-        key = tuple((p.name, p.stat().st_mtime_ns, p.stat().st_size) for p in paths)
-    except OSError:
-        key = None
-    if _snapshot_cache["key"] == key and key is not None:
-        return _snapshot_cache["value"]
-
-    total, asof = 0, ""
-    for p in paths:
-        try:
-            df = pd.read_csv(p, encoding="utf-8-sig", usecols=lambda c: c in ("数据截止日", "债券代码"))
-            total += len(df)
-            if "数据截止日" in df.columns and len(df):
-                m = str(df["数据截止日"].astype(str).max())
-                if m > asof:
-                    asof = m
-        except Exception:
-            continue
+        key = signature(DATA_DIR)
+        if _snapshot_cache["key"] == key:
+            return _snapshot_cache["value"]
+        with closing(sqlite3.connect(database(DATA_DIR))) as db:
+            total, asof = db.execute("SELECT COUNT(*), MAX(数据截止日) FROM bonds").fetchone()
+    except (OSError, ValueError, sqlite3.Error, TimeoutError):
+        return _snapshot_cache["value"] or {"bond_count": 0, "asof": ""}
     value = {"bond_count": total, "asof": asof}
     _snapshot_cache["key"] = key
     _snapshot_cache["value"] = value

@@ -16,9 +16,11 @@ import pandas as pd
 if __package__:
     from .sources import NATIONAL
     from .storage import APP_HOME
+    from .universe import national_frame
 else:
     from sources import NATIONAL
     from storage import APP_HOME
+    from universe import national_frame
 
 BASE_DIR = APP_HOME
 SCRIPT_DIR = Path(__file__).resolve().parent
@@ -45,19 +47,8 @@ def pack(values: list[str]) -> tuple[list[str], dict[str, int], list[int]]:
 
 
 def load() -> pd.DataFrame:
-    frames = []
-    for rel in DATA_FILES:
-        path = BASE_DIR / rel
-        if not path.exists():
-            continue
-        frames.append(pd.read_csv(path, encoding="utf-8-sig", dtype={"债券代码": str}))
-    if not frames:
-        raise SystemExit("缺少数据文件，请先运行抓取脚本")
-    df = pd.concat(frames, ignore_index=True)
-
-    df = df[df["是否城投"].astype(str).str.strip() == "是"]
-    df = df[df["币种"].astype(str).str.strip().isin(["人民币", "CNY", "RMB", ""])]
-    df = df[df["是否PPN"].astype(str).str.strip().str.lower().isin(["", "否", "n", "0", "false"])]
+    df = national_frame(BASE_DIR / "data")
+    df = df[df["币种"].str.upper().isin(["人民币","CNY","RMB"])]
     return df.reset_index(drop=True)
 
 
@@ -111,7 +102,7 @@ def build_payload(df: pd.DataFrame) -> dict:
 
     amounts = pd.to_numeric(df["发行规模(亿元)"], errors="coerce")
     coupons = pd.to_numeric(df["票面利率(%)"], errors="coerce")
-    vdate = to_int_date(df["起息日"].fillna(df["发行日"]))
+    vdate = to_int_date(df["起息日"].replace("", pd.NA).fillna(df["发行日"]))
     mdate = to_int_date(df["到期日"])
     put = to_int_date(df["回售日"])
     repay = to_int_date(df["实际兑付日"])
@@ -121,6 +112,10 @@ def build_payload(df: pd.DataFrame) -> dict:
     districts = df["区县"].fillna("").astype(str).str.strip().tolist()
     private_flag = df["发行方式"].fillna("").astype(str).str.contains("私募|非公开").astype(int).tolist()
 
+    tiers = df["层级"].astype(int).tolist()
+    finance = df["金融类"].eq("是").astype(int).tolist()
+    checked = df["证据"].isin(["公开资料","人工复核"]).astype(int).tolist()
+    ppn = df["是否PPN"].eq("是").astype(int).tolist()
     rows = []
     for i in range(len(df)):
         amount = None if pd.isna(amounts.iat[i]) else float(amounts.iat[i])
@@ -128,8 +123,8 @@ def build_payload(df: pd.DataFrame) -> dict:
         rows.append([
             bond_codes[i], bond_names[i], issuer_row[i], prov_idx[prov_values[i]], city_idx_list[i],
             districts[i], level_row[i], type_row[i], amount, coupon,
-            vdate[i], mdate[i], put[i], private_flag[i], 0,
-            rating_row[i], src_row[i], st_row[i], repay[i], method_row[i],
+            vdate[i], mdate[i], put[i], private_flag[i], ppn[i],
+            rating_row[i], src_row[i], st_row[i], repay[i], method_row[i], tiers[i], finance[i], checked[i],
         ])
 
     asof_dt = pd.to_datetime(df["数据截止日"], errors="coerce").max()

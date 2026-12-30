@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>城投债看板</title>
+<title>地方国企标准化债务观察</title>
 <style>
   :root{
     --blue:#2F6BFF; --blue-l:#EAF0FF; --orange:#F2994A; --green:#27AE60;
@@ -131,6 +131,13 @@
     border-left:4px solid #147974;padding:16px 18px;border-radius:6px;color:#244462;}
   .horizon b{display:block;font-size:18px;color:#125f60;}
   .quality{margin:10px 0 18px;font-size:13px;color:#475970;}
+  #tiers{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:12px 0;}
+  #tiers button{cursor:pointer;color:var(--ink2);border:1px solid var(--line);background:white;padding:12px;text-align:left;border-radius:8px;font:inherit;}
+  #tiers button.active{background:#eef6ff;border-color:#3779c8;color:#17477e;}
+  #tiers b{display:block;font-size:18px;font-variant-numeric:tabular-nums;}
+  #tiers small{display:block;}
+  #tiers i{margin:8px 0;height:5px;display:block;border-radius:4px;background:#2977b0;}
+  @media(max-width:850px){#tiers{grid-template-columns:repeat(2,minmax(0,1fr));}}
   .charts{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:14px;}
   .charts .card{min-width:0;}
   .charts .chart{height:350px;}
@@ -156,8 +163,8 @@
   <div class="wrap">
     <div class="hdr-row">
       <div>
-        <h1>城投债看板<span class="zju" title="Zhejiang University">ZJU</span></h1>
-        <p>交易所公司债 / 企业债 / 企业ABS + 银行间中票 / 超短融 / 短融 / ABN / 绿债 / 项目收益债 · 数据截止 <span id="asof">—</span> · 离线快照</p>
+        <h1>地方国企标准化债务观察<span class="zju" title="Zhejiang University">ZJU</span></h1>
+        <p>沪深交易所与银行间市场 · 公司债 / 企业债 / 中票 / 短融 / 超短融 / ABS / ABN / 绿债 / 项目收益债 / 部分 PPN · 数据截止 <span id="asof">—</span> · 离线快照</p>
         <p>制作：孙海天 · sunhaitian@zju.edu.cn</p>
       </div>
       <button class="btn-update" id="btnUpdate" onclick="openUpdatePanel()" title="抓取全部品种数据并重建看板">
@@ -176,11 +183,18 @@
 
 <div class="wrap">
   <div class="filters">
+    <div><label>主体范围</label><select id="f-tier">
+      <option value="1">狭义城投</option><option value="2">广义城投</option>
+      <option value="3" selected>泛城投</option><option value="4">地方国企</option>
+      <option value="5">全部已采集主体</option></select></div>
     <div><label>省份</label><select id="f-prov"></select></div>
     <div><label>城市</label><select id="f-city"></select></div>
     <label class="chk"><input type="checkbox" id="f-priv" checked> 含私募债</label>
     <div><label>到期口径</label><select id="f-basis">
       <option value="m">到期日</option><option value="p">回售行权日</option></select></div>
+    <label class="chk"><input type="checkbox" id="f-fin"> 含金融类</label>
+    <label class="chk"><input type="checkbox" id="f-check"> 仅资料或人工复核</label>
+    <label class="chk"><input type="checkbox" id="f-ppn"> 含 PPN</label>
     <span class="muted" id="scope"></span>
   </div>
 
@@ -189,6 +203,9 @@
     <div class="kpis" id="kpis"></div>
     <div class="horizon" id="horizon"></div>
     <div class="quality" id="quality"></div>
+    <div class="card"><h3>口径对比 · 点击切换范围</h3>
+      <div id="tiers"></div><div class="muted" id="boundary"></div>
+    </div>
     <div class="charts">
     <div class="card"><h3>月度到期金额（未来 24 个月，亿元）</h3><div class="chart" id="c-month"></div></div>
     <div class="card"><h3>省份存量余额 Top 15（亿元）</h3><div class="chart" id="c-prov"></div></div></div>
@@ -253,12 +270,12 @@
   <details>
     <summary>数据说明与口径</summary>
     <ul>
-      <li>覆盖（广义标债，已排除非标）：交易所公司债/企业债 + 银行间中票（MTN）/超短融（SCP）/短融（CP）/ABN/绿色债务融资工具/项目收益债 + 交易所企业资产支持证券（ABS），范围为 2016 年以来到期或存续的债券；不含 PPN/定向工具（公开接口无）与境外债。</li>
-      <li>城投名单按发行人名称关键词 + 注册地初筛，并排除央企，仍需人工复核。</li>
+      <li>覆盖沪深公司债、企业债、交易所和银行间 ABS、中票、短融、超短融、ABN、绿债及项目收益债。PPN 仅部分覆盖，以“资料-”开头的编号仅供检索。境外债依赖本机补录。</li>
+      <li>研究分层依据公开资料、人工复核与名称初筛，不代表官方认定。数据可能存在缺口，缺少详情的候选券不参与统计。</li>
       <li>深交所列表仅含当前挂牌债券，历史已到期品种缺失；深交所不披露主承销商与评级。</li>
       <li>银行间新发可能滞后，短融与超短融早期记录可能缺失。疑似跨市场重复记录待核对，汇总未自动扣减。</li>
       <li>存量余额按发行规模估算，假设到期一次还本。缺失金额只计只数，加权票面只使用已披露票面和规模的记录。</li>
-      <li>城市按发行人注册地归属，不按募投项目所在地。</li>
+      <li>地区以主体资料或名称匹配为准，未确认的归属需复核。</li>
       <li>本页为静态快照，数据截止日见页首；不构成投资建议。</li>
     </ul>
   </details>
@@ -305,7 +322,7 @@ const fmt = (v, d = 1) => (v == null || isNaN(v)) ? '—' : Number(v).toLocaleSt
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const dstr = n => n ? `${Math.floor(n/10000)}-${String(Math.floor(n/100)%100).padStart(2,'0')}-${String(n%100).padStart(2,'0')}` : '';
 
-let S = {prov: '', city: '', priv: true, basis: 'm', sortKey: 'bal', sortDir: -1, page: 1, kw: '', range: 24};
+let S = {tier:3, finance:false, checked:false, ppn:false, prov: '', city: '', priv: true, basis: 'm', sortKey: 'bal', sortDir: -1, page: 1, kw: '', range: 24};
 
 function amt(r){ return r[8] || 0; }
 function repay(r){
@@ -342,8 +359,10 @@ function monthKeys(n){
   return out;
 }
 
-function rows(){
+function rows(tier=S.tier){
   return D.b.filter(r =>
+    (tier === 5 || (r[20] > 0 && r[20] <= tier)) &&
+    (S.finance || !r[21]) && (!S.checked || r[22]) && (S.ppn || !r[14]) &&
     r[10] > 0 && r[10] <= ASOF &&
     (!S.prov || D.prov[r[3]] === S.prov) &&
     (S.city === '' || String(r[4]) === S.city) &&
@@ -353,11 +372,12 @@ function rows(){
 
 function metrics(list){
   let f3=0, f6=0, known=0, bal=0, f12=0, yn=0, ym=0, outN=0, cw=0, ca=0;
-  const issuers = new Set();
+  const issuers = new Set(), liveIssuers = new Set();
   for (const r of list){
     issuers.add(r[2]);
     const a = amt(r);
     if (isOut(r)){
+      liveIssuers.add(r[2]);
       outN++; bal += a;
       if (a > 0) known++;
       if (repay(r) <= horizonEnd[3]) f3 += a;
@@ -368,7 +388,7 @@ function metrics(list){
     if (isYtdNew(r)) yn += a;
     if (isYtdMat(r)) ym += a;
   }
-  return {bal, f3, f6, known, f12, yn, ym, outN, issuers: issuers.size, cp: ca ? cw/ca : 0};
+  return {bal, f3, f6, known, f12, yn, ym, outN, issuers: issuers.size, live: liveIssuers.size, cp: ca ? cw/ca : 0};
 }
 
 function aggCity(list){
@@ -540,7 +560,23 @@ function renderBonds(list){
   return flt;
 }
 
+const scopeNames = ["狭义城投","广义城投","泛城投","地方国企"];
+function renderTiers(){
+  const summary = scopeNames.map((name,i)=>metrics(rows(i+1)));
+  const total = summary[3].bal || 1;
+  $('#tiers').innerHTML = summary.map((m,i) => {
+    const prev = summary[i-1] || {bal:0,issuers:0,f12:0};
+    return `<button data-n="${i+1}" class="${S.tier===i+1?'active':''}">
+      ${scopeNames[i]} · ${fmt(m.issuers,0)} 家 · 存续 ${fmt(m.live,0)} 家
+      <b>${fmt(m.bal)} 亿</b><i style="width:${100*m.bal/total}%"></i>
+      <small>${i===0?'基准层':'新增 '+fmt(m.issuers-prev.issuers,0)+' 家 · '+fmt(m.bal-prev.bal)+' 亿'}</small>
+      <small>一年内到期 ${fmt(m.f12)} 亿${i?' · 新增 '+fmt(m.f12-prev.f12)+' 亿':''}</small></button>`;
+  }).join('');
+  $('#boundary').textContent = S.tier===5 ? '全部已采集主体含央企、民企及待复核主体，不能按地方国企债务解读。'
+    : '主体数含历史到期记录。各层依次加入城市建设、公共服务、综合投资与地方产业类主体。研究分类含规则初筛，未经逐家产权核验。';
+}
 function renderAll(){
+  renderTiers();
   const list = rows();
   const m = metrics(list);
   $('#scope').textContent = `筛选后 ${list.length} 只 · ${m.issuers} 家主体`;
@@ -555,17 +591,28 @@ function renderAll(){
 function fillProv(){
   const set = [...new Set(D.b.map(r => r[3]))].map(i => D.prov[i]).sort((a,b)=>a.localeCompare(b,'zh'));
   $('#f-prov').innerHTML = `<option value="">全部省份</option>` +
-    set.map(p => `<option value="${esc(p)}">${esc(p)}</option>`).join('');
+    set.filter(Boolean).map(p => `<option value="${esc(p)}">${esc(p)}</option>`).join('');
 }
 function fillCity(){
   const prov = S.prov;
   const opts = [...new Set(D.b.filter(r => !prov || D.prov[r[3]] === prov).map(r => r[4]))]
     .map(i => [i, D.city[i]]).sort((a, b) => a[1].localeCompare(b[1], 'zh'));
   $('#f-city').innerHTML = `<option value="">全部城市</option>` +
-    opts.map(([i, n]) => `<option value="${i}">${esc(n)}</option>`).join('');
+    opts.map(([i, n]) => `<option value="${i}">${esc(n||"未分类")}</option>`).join('');
   S.city = '';
 }
 
+function changeTier(tier){
+  S.tier=tier;
+  $('#f-tier').value=String(tier);
+  S.page=1;
+  renderAll();
+}
+$('#tiers').addEventListener('click',e=>{const b=e.target.closest('button');if(b)changeTier(+b.dataset.n);});
+$('#f-tier').addEventListener('change',e=>changeTier(+e.target.value));
+for (const [id,flag] of [['#f-fin','finance'],['#f-check','checked'],['#f-ppn','ppn']]){
+  $(id).addEventListener('change',e=>{S[flag]=e.target.checked;S.page=1;renderAll();});
+}
 $('#f-prov').addEventListener('change', e => { S.prov = e.target.value; fillCity(); S.page = 1; renderAll(); });
 $('#f-city').addEventListener('change', e => { S.city = e.target.value; S.page = 1; renderAll(); });
 $('#f-priv').addEventListener('change', e => { S.priv = e.target.checked; S.page = 1; renderAll(); });
@@ -628,6 +675,7 @@ $('#dl-bonds').addEventListener('click', () => {
 /* --- 启动 --- */
 $('#asof').textContent = dstr(ASOF);
 $('#f-priv').checked = S.priv;
+$('#f-ppn').disabled = !D.b.some(r => r[14]);
 if (!D.b.some(r => r[12] > 0)) {
   $('#f-basis').disabled = true;
   $('#f-basis').title = '此快照没有回售日数据';

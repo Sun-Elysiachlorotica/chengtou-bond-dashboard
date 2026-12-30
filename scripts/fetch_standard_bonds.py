@@ -1,7 +1,7 @@
-"""抓取中国货币网其他标准化债券品种，按城投主体筛选。
+"""抓取中国货币网其他标准化债券品种，保留未匹配主体。
 
 覆盖（城投可发行、且公开接口可查的标准化品种）：
-- ABN 资产支持票据（100072）、ABS 资产支持证券（999999）：以详情 startenty（发起人/原始权益人）筛城投
+- ABN 资产支持票据（100072）、ABS 资产支持证券（999999）：以详情 startenty（发起人/原始权益人）标记候选主体
 - 绿色债务融资工具（100073）、集合票据（100025）、标准化票据（100084）、项目收益债券（100057）
 
 说明：
@@ -27,9 +27,9 @@ import pandas as pd
 import requests
 
 if __package__:
-    from .storage import APP_HOME, write_csv, merge_history
+    from .storage import APP_HOME, write_csv, details_needed, merge_history
 else:
-    from storage import APP_HOME, write_csv, merge_history
+    from storage import APP_HOME, write_csv, details_needed, merge_history
 
 BASE_DIR = APP_HOME
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -42,7 +42,7 @@ from fetch_mtn import (  # noqa: E402
     clean_issuer,
     fetch_details,
     fetch_list,
-    is_platform_issuer,
+    locate_issuer,
     load_detail_cache,
     parse_date,
     parse_float,
@@ -93,12 +93,12 @@ def to_app_row(record: dict, info: dict, geo: GeoIndex, spec: dict, as_of: date)
         or info.get("entyFullName")
         or record.get("entyFullName")
     )
+    if issuer_raw in ("---", "--", "-"):
+        issuer_raw = info.get("entyFullName")
     issuer = clean_issuer(issuer_raw)
     if not issuer or issuer in {"---", "nan", "None"}:
         return None
-    ok, location = is_platform_issuer(issuer, geo)
-    if not ok:
-        return None
+    ok, location = locate_issuer(issuer, geo)
     province, city, district, level = location
 
     maturity = parse_date(info.get("mrtyDate"))
@@ -108,8 +108,6 @@ def to_app_row(record: dict, info: dict, geo: GeoIndex, spec: dict, as_of: date)
     issue_date = parse_date(info.get("issueDate"))
 
     amount = parse_float(info.get("issueAmnt"))
-    if amount <= 0:
-        amount = parse_float(info.get("plndIssueAmnt"))
     coupon = parse_float(info.get("parCouponRate"))
     bond_code = str(info.get("bondCode") or "").strip()
     if not bond_code or bond_code == "---":
@@ -125,7 +123,11 @@ def to_app_row(record: dict, info: dict, geo: GeoIndex, spec: dict, as_of: date)
         "城市": city,
         "区县": district,
         "行政层级": level,
-        "是否城投": "是",
+        "是否城投": "是" if ok else "待核",
+        "债券全称": info.get("bondFullName", ""),
+        "来源编号": info.get("bondDefinedCode", ""),
+        "最后观测日": info.get("_observed", ""),
+        "原始主体名称": info.get("entyFullName", ""),
         "名单来源": "货币网发起人/发行人名称关键词 + 行政区划初筛（需复核）",
         "债券类型": spec["bond_type"],
         "发行方式": "公募",
@@ -146,7 +148,7 @@ def to_app_row(record: dict, info: dict, geo: GeoIndex, spec: dict, as_of: date)
         "债项评级": "",
         "募集用途": "",
         "状态": "已到期" if maturity.date() <= as_of else "存续",
-        "数据来源": "中国货币网（银行间市场）；ABS/ABN 发行人为发起人（原始权益人）",
+        "数据来源": "中国货币网（银行间市场）；资产证券化优先按发起人识别",
         "数据截止日": as_of.strftime("%Y-%m-%d"),
     }
 
@@ -184,18 +186,17 @@ def run_type(type_key: str, args, geo: GeoIndex, as_of: date) -> None:
                 continue
             if issue_start and issue_start > as_of.isoformat():
                 continue
-            # prescreen 品种在列表阶段就能按发行人筛；ABS/ABN 必须抓详情拿 startenty
-            if spec["prescreen"]:
-                issuer = clean_issuer(record.get("entyFullName"))
-                ok, _ = is_platform_issuer(issuer, geo)
-                if not ok:
-                    continue
             seen_codes.add(code)
             candidates.append(record)
-        print(f"[{type_key}] 初筛候选 {len(candidates)} 只债券")
+        print(f"[{type_key}] 全市场候选 {len(candidates)} 只债券")
 
         cache = load_detail_cache(detail_cache_path)
-        fetch_details([str(r["bondDefinedCode"]) for r in candidates], cache, detail_cache_path)
+        candidates = details_needed(candidates, output_path, args.refresh)
+        codes = [str(r["bondDefinedCode"]) for r in candidates]
+        if args.refresh:
+            for code in codes:
+                cache.pop(code, None)
+        fetch_details(codes, cache, detail_cache_path)
         if any(str(r["bondDefinedCode"]) not in cache for r in candidates):
             raise SystemExit(f"[{type_key}] 详情不完整，保留旧快照")
         for info in cache.values():
@@ -227,7 +228,7 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--type", choices=sorted(STANDARD_TYPES), help="债券品种")
     parser.add_argument("--all", action="store_true", help="依次抓取全部品种")
-    parser.add_argument("--refresh", action="store_true", help="忽略列表缓存重新抓取")
+    parser.add_argument("--refresh", action="store_true", help="重新获取所选范围的列表和详情")
     parser.add_argument("--wait", type=int, default=20, metavar="MINUTES", help="接口被限流时最多等待分钟数")
     parser.add_argument("--from-cache", action="store_true", help="仅用缓存重建，不访问网络")
     parser.add_argument("--asof", default=None, metavar="YYYY-MM-DD", help="数据截止日，默认今天")

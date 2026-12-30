@@ -1,8 +1,6 @@
 """抓取上交所 + 深交所企业资产支持证券（企业 ABS），按发起人/原始权益人识别城投。
 
-这是"排除非标、包含 ABS 等标准化品种"口径下缺失的一块：
-城投作为原始权益人发行的企业 ABS 属于标准化产品，此前看板只覆盖了
-信贷 ABS（货币网 999999，城投命中 0），未纳入交易所企业 ABS。
+企业 ABS 按发起人标记研究候选，未匹配者仍保留。
 
 数据源：
 - 上交所：query.sse.com.cn commonSoaQuery.do，sqlId=CP_ZQ_ZQLB，
@@ -34,9 +32,9 @@ import pandas as pd
 import requests
 
 if __package__:
-    from .storage import APP_HOME, write_csv
+    from .storage import APP_HOME, write_csv, retain_history
 else:
-    from storage import APP_HOME, write_csv
+    from storage import APP_HOME, write_csv, retain_history
 
 BASE_DIR = APP_HOME
 OUTPUT_PATH = BASE_DIR / "data" / "bonds_abs_exchange.csv"
@@ -157,7 +155,8 @@ def resolve_platform(sponsor: str, product: str, geo: GeoIndex):
         ok, location = is_platform_issuer(candidate, geo)
         if ok:
             return True, candidate, location, "产品全称"
-    return False, "", None, ""
+    name = sponsor or product
+    return False, name, geo.resolve(name) or ("", "", "", ""), "待核"
 
 
 def clean_issuer(value) -> str:
@@ -209,7 +208,7 @@ def sse_to_row(record: dict, geo: GeoIndex) -> dict | None:
         return None
     product = str(record.get("BOND_FULL") or "").strip()
     ok, issuer, location, _ = resolve_platform(record.get("ISSUE_OWNER"), product, geo)
-    if not ok or not issuer:
+    if not issuer:
         return None
     province, city, district, level = location
 
@@ -225,6 +224,9 @@ def sse_to_row(record: dict, geo: GeoIndex) -> dict | None:
     amount = parse_float(record.get("ISSUE_VALUE_HM"))
     if amount <= 0:
         amount = parse_float(record.get("ISSUE_VALUE")) / 1e8
+    row["是否城投"] = "是" if ok else "待核"
+    row["债券全称"] = product
+    row["发行方式"] = "私募" if record.get("issm") == "1" else "未披露"
     row["发行规模(亿元)"] = round(amount, 4) if amount > 0 else ""
     row["当前余额(亿元)"] = round(amount, 4) if amount > 0 else ""
     coupon = parse_float(record.get("FACE_RATE"))
@@ -247,7 +249,7 @@ def szse_to_row(record: dict, geo: GeoIndex) -> dict | None:
         return None
     product = clean_html(record.get("zqcc"))
     ok, issuer, location, _ = resolve_platform(record.get("fxrmc"), product, geo)
-    if not ok or not issuer:
+    if not issuer:
         return None
     province, city, district, level = location
 
@@ -261,6 +263,9 @@ def szse_to_row(record: dict, geo: GeoIndex) -> dict | None:
         "深圳证券交易所固定收益信息平台（企业资产支持证券）；发行人为发起人/原始权益人（发起人为信托SPV时取产品全称主体），需复核",
     )
     amount = parse_float(record.get("fxlnew"))
+    row["是否城投"] = "是" if ok else "待核"
+    row["债券全称"] = product
+    row["发行方式"] = "私募" if record.get("issm") == "1" else "未披露"
     row["发行规模(亿元)"] = round(amount, 4) if amount > 0 else ""
     row["当前余额(亿元)"] = round(amount, 4) if amount > 0 else ""
     coupon = parse_float(record.get("pmll"))
@@ -306,6 +311,7 @@ def main() -> None:
         raise SystemExit("没有筛选到符合条件的城投企业 ABS，请检查接口或筛选条件。")
 
     output = output.drop_duplicates(subset=["数据来源", "债券代码", "发行人", "起息日"])
+    output = retain_history(output, OUTPUT_PATH, AS_OF)
     output = output.sort_values(["省份", "城市", "发行人", "起息日", "到期日"]).reset_index(drop=True)
     OUTPUT_PATH.parent.mkdir(parents=True, exist_ok=True)
     write_csv(output, OUTPUT_PATH)

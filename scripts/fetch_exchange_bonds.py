@@ -1,8 +1,8 @@
 """抓取上交所 + 深交所公开披露的公司债券 / 企业债券，按发行人名称识别城投，输出全国数据。
 
 数据范围：
-- 上交所：公开发行公司债券（含企业债券）、非公开发行公司债券，全市场约 4.9 万只，按名称筛城投
-- 深交所：公司债券（含企业债券）产品信息、非公开发行公司债券产品信息，约 3,200 只
+- 上交所：公开发行公司债券（含企业债券）、非公开发行公司债券，保留未匹配主体
+- 深交所：公司债券（含企业债券）产品信息、非公开发行公司债券产品信息
 - 不含银行间中票、短融、超短融、PPN，也不含美元债等境外品种
 - 城投名单按发行人名称关键词 + 行政区划初筛，仅作研究起点，需人工复核
 
@@ -13,6 +13,7 @@
 from __future__ import annotations
 
 import argparse
+from functools import lru_cache
 import json
 import re
 import time
@@ -23,9 +24,9 @@ import pandas as pd
 import requests
 
 if __package__:
-    from .storage import APP_HOME, write_csv
+    from .storage import APP_HOME, write_csv, retain_history
 else:
-    from storage import APP_HOME, write_csv
+    from storage import APP_HOME, write_csv, retain_history
 
 BASE_DIR = APP_HOME
 OUTPUT_PATH = BASE_DIR / "data" / "bonds_exchange_all.csv"
@@ -207,6 +208,7 @@ class GeoIndex:
             return f"{prefix}{keyword}"
         return ""
 
+    @lru_cache(maxsize=60000)
     def resolve(self, name: str) -> tuple[str, str, str, str] | None:
         """返回 (省份, 城市, 区县, 行政层级)；无法识别返回 None。"""
         province = city = district = ""
@@ -355,6 +357,12 @@ def is_platform_issuer(name: str, geo: GeoIndex) -> tuple[bool, tuple[str, str, 
     return True, location
 
 
+def locate_issuer(name, geo):
+    # 保留全市场，旧版信号只做研究初筛，不作采集门槛。
+    ok, location = is_platform_issuer(name, geo)
+    return ok, location or geo.resolve(name) or ("", "", "", "")
+
+
 def fetch_sse_page(session: requests.Session, bond_type: str, page_no: int) -> dict:
     params = {
         "jsonCallBack": "",
@@ -450,12 +458,12 @@ def fetch_szse_all() -> list[dict]:
 def sse_to_app_row(record: dict, geo: GeoIndex) -> dict | None:
     code = str(record.get("BOND_CODE") or "").strip()
     name = str(record.get("ISSUE_OWNER") or "").strip()
+    if name in {"", "-", "--", "---"}:
+        name = extract_issuer(str(record.get("BOND_FULL") or ""))
     if not code or not name:
         return None
 
-    ok, location = is_platform_issuer(name, geo)
-    if not ok:
-        return None
+    ok, location = locate_issuer(name, geo)
     province, city, district, level = location
 
     bond_full = str(record.get("BOND_FULL") or "")
@@ -491,7 +499,8 @@ def sse_to_app_row(record: dict, geo: GeoIndex) -> dict | None:
         "城市": city,
         "区县": district,
         "行政层级": level,
-        "是否城投": "是",
+        "是否城投": "是" if ok else "待核",
+        "债券全称": bond_full,
         "名单来源": "交易所发行人名称关键词 + 行政区划初筛（需复核）",
         "债券类型": bond_type,
         "发行方式": method,
@@ -524,13 +533,11 @@ def szse_to_app_row(record: dict, geo: GeoIndex) -> dict | None:
         return None
     code = code_match.group(1)
     bond_full = str(record.get("zqcc") or "").strip()
-    name = extract_issuer(bond_full)
+    name = str(record.get("fxrmc") or extract_issuer(bond_full)).strip()
     if not name:
         return None
 
-    ok, location = is_platform_issuer(name, geo)
-    if not ok:
-        return None
+    ok, location = locate_issuer(name, geo)
     province, city, district, level = location
 
     maturity = parse_date(record.get("dqrq"))
@@ -553,7 +560,8 @@ def szse_to_app_row(record: dict, geo: GeoIndex) -> dict | None:
         "城市": city,
         "区县": district,
         "行政层级": level,
-        "是否城投": "是",
+        "是否城投": "是" if ok else "待核",
+        "债券全称": bond_full,
         "名单来源": "交易所发行人名称关键词 + 行政区划初筛（需复核）",
         "债券类型": bond_type,
         "发行方式": method,
@@ -611,6 +619,7 @@ def main() -> None:
 
     # 不按相同规模和日期直接删除异券，跨市场候选交由看板复核。
     output = output.drop_duplicates(["数据来源", "债券代码", "发行人", "起息日"]).drop(columns=["_method"])
+    output = retain_history(output, OUTPUT_PATH, AS_OF)
     output = output.sort_values(["省份", "城市", "发行人", "起息日", "到期日"]).reset_index(drop=True)
     OUTPUT_PATH.parent.mkdir(parents=True, exist_ok=True)
     write_csv(output, OUTPUT_PATH)

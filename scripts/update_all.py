@@ -1,6 +1,7 @@
 """Streamlit、桌面版、命令行和 HTML 服务共用的分阶段更新。"""
 from __future__ import annotations
 
+import argparse
 import os
 import shutil
 import subprocess
@@ -105,24 +106,29 @@ def publish(changes, target):
     return backup
 
 
-def run(data_dir=None, log=print, progress=None):
+def run(data_dir=None, log=print, progress=None, since_year=None):
     base = Path(os.environ.get("BOND_APP_HOME") or SCRIPT_DIR.parent)
     target = Path(data_dir or base / "data").resolve()
     target.mkdir(parents=True, exist_ok=True)
     try:
         with FileLock(str(target / ".update.lock"), timeout=0), TemporaryDirectory(dir=target, prefix=".update-") as folder:
-            return run_locked(target, Path(folder), log, progress)
+            return run_locked(target, Path(folder), log, progress, since_year)
     except Timeout:
         log("已有另一个更新任务正在运行。")
         return 2
 
 
-def run_locked(target, stage, log, progress):
+def run_locked(target, stage, log, progress, since_year=None):
     today = date.today()
+    if since_year is not None and not 2014 <= since_year <= today.year:
+        raise ValueError("历史补抓起始年份应在 2014 年至当年之间")
     steps = build_steps(today)
     staged = stage / "data"
     staged.mkdir()
     cache = target.parent / "scripts" / ".cache"
+    for name in ("issuer_reviews.csv", "supplement.csv", "pending.csv"):
+        if (target / name).is_file():
+            shutil.copy2(target / name, staged / name)
     changed, failed = [], []
     for i, (label, name, args) in enumerate(steps, 1):
         if progress:
@@ -133,7 +139,14 @@ def run_locked(target, stage, log, progress):
         if name != HTML and original.exists():
             shutil.copy2(original, candidate)
         try:
-            if execute(args, stage, cache, log) != 0:
+            if since_year and "--year" in args:
+                for year in range(since_year, today.year + 1):
+                    year_args = args.copy()
+                    year_args[args.index("--year") + 1] = str(year)
+                    log(f"补抓 {label} {year} 年")
+                    if execute(year_args, stage, cache, log) != 0:
+                        raise ValueError(f"{year} 年采集未完成")
+            elif execute(args, stage, cache, log) != 0:
                 raise ValueError("子进程未完成")
             validate(candidate, original, today)
             changed.append((candidate, original))
@@ -160,4 +173,6 @@ def run_locked(target, stage, log, progress):
 
 
 if __name__ == "__main__":
-    sys.exit(run())
+    parser = argparse.ArgumentParser(description="更新全国债券快照及离线看板")
+    parser.add_argument("--since-year", type=int, help="银行间品种逐年补抓至当年，默认只更新当年")
+    sys.exit(run(since_year=parser.parse_args().since_year))

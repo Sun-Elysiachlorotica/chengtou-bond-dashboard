@@ -12,7 +12,8 @@ import pandas as pd
 import bond_core as core
 from scripts import update_all as update
 from scripts.export_html import DATA_FILES
-from scripts.storage import merge_history, write_csv
+from scripts.universe import national_frame, save_review, save_supplement, comparison
+from scripts.storage import details_needed, merge_history, write_csv
 
 
 def row(code="001", issuer="杭州(甲)", amount=10, start="2024-01-01", end="2025-01-31"):
@@ -80,14 +81,19 @@ class Calculations(unittest.TestCase):
 
     @unittest.skipUnless(shutil.which("node"), "JS comparison requires Node")
     def test_dashboard_matches_python(self):
-        raw = core.load_bonds(None, DATA_FILES[0], DATA_FILES[1:])
+        raw = core.load_bonds(frame=national_frame(Path("data")))
         cutoff = raw.data_asof.max()
-        for private in [True, False]:
-            df = core.apply_scope(raw, True, False, private, False, [], [], [], [], [], "")
-            df = metrics(df, cutoff)
+        cases = [(tier, True, False) for tier in range(1, 6)] + [(3, False, False), (4, True, True)]
+        for tier, private, expanded in cases:
+            pool = raw if expanded else raw[raw.financial.eq("否")]
+            if tier < 5:
+                pool = pool[pool.tier.between(1,tier)]
+            df = core.apply_scope(pool, False, expanded, private, False, [], [], [], [], [], "")
+            df = metrics(df, cutoff, "回售行权日" if expanded else "到期日")
             df = df[df.is_issued]
-            js = subprocess.check_output(["node", "tests/metrics.js", str(int(private))], encoding="utf-8")
+            js = subprocess.check_output(["node", "tests/metrics.js", str(int(private)), str(tier), str(int(expanded))], encoding="utf-8")
             values = json.loads(js)
+            self.assertEqual(values["live"], df[df.is_outstanding].issuer.nunique())
             self.assertEqual(values["outN"], int(df.is_outstanding.sum()))
             for key, field in [("bal", "outstanding_asof"), ("f3", "future_3m_amount"),
                                ("f6", "future_6m_amount"), ("f12", "future_12m_amount"),
@@ -108,6 +114,88 @@ class Updates(unittest.TestCase):
         self.path = self.data / "bonds_mtn.csv"
         write_csv(pd.DataFrame([row()]), self.path)
         self.original = self.path.read_bytes()
+
+    def test_tier_order_and_unknowns(self):
+        frame = load([row(str(i), f"甲{i}") for i in range(5)])
+        frame["tier"] = range(5)
+        report = comparison(metrics(frame))
+        self.assertEqual(report["估算存量"].tolist(), [10,20,30,40])
+        self.assertEqual(report["新增主体"].tolist(), [1,1,1,1])
+
+    def test_unmatched_issuer_is_retained_without_planned_amount(self):
+        from scripts.fetch_mtn import to_app_row, GeoIndex, GEO_PATH
+        info = dict(entyFullName="中国示例股份有限公司", bondName="25示例MTN001",
+                    mrtyDate="2030-01-01", issueAmnt="0", planIssueAmnt="20",
+                    bondDefinedCode="example", frstValueDate="2025-01-01")
+        record = to_app_row({}, info, GeoIndex(GEO_PATH))
+        self.assertEqual(record["是否城投"], "待核")
+        self.assertEqual(record["发行规模(亿元)"], "")
+        write_csv(pd.DataFrame([record]), self.path)
+        self.assertEqual(national_frame(self.data)["层级"].item(), 0)
+
+    def test_reuse_only_complete_details(self):
+        prior = [row("001") | {"来源编号":"a"}, row("CMunknown") | {"来源编号":"b"},
+                 row("003", amount="") | {"来源编号":"c"}]
+        records = [{"bondDefinedCode": code} for code in "abcd"]
+        write_csv(pd.DataFrame(prior), self.path)
+        self.assertEqual(details_needed(records, self.path), records[1:])
+        self.assertEqual(details_needed(records, self.path, refresh=True), records)
+
+    def test_history_retains_known_amount_on_blank(self):
+        fresh = pd.DataFrame([row(amount="")])
+        merged = merge_history(fresh, self.path, date(2025, 3, 1))
+        self.assertEqual(float(merged["发行规模(亿元)"].item()), 10)
+
+    def test_ppn_opt_in_and_put(self):
+        df = load([row() | {"债券简称":"24示例PPN001", "回售日":"2024-03-01"}])
+        args = [True, False, [], [], [], [], [], ""]
+        self.assertTrue(core.apply_scope(df, False, False, *args).empty)
+        opted_in = core.apply_scope(df, False, True, *args)
+        self.assertEqual(metrics(opted_in, basis="回售行权日").future_3m_amount.sum(), 10)
+        self.assertEqual(metrics(opted_in).future_3m_amount.sum(), 0)
+
+    def test_backfill_rolls_back_a_failed_year(self):
+        seen = []
+        def fake(args, stage, cache, log):
+            if "mtn" in args:
+                seen.append(int(args[args.index("--year")+1]))
+                if len(seen) == 1:
+                    write_csv(pd.DataFrame([row("002")]), stage / "data" / self.path.name)
+                    return 0
+            if args[0] == "export_html.py":
+                (stage / update.HTML).write_text("const D = {};", encoding="utf-8")
+                return 0
+            return 1
+        year = date.today().year
+        with patch.object(update, "execute", side_effect=fake):
+            self.assertEqual(update.run(self.data, log=lambda line: None, since_year=year-1), 1)
+        self.assertEqual(seen, [year-1, year])
+        self.assertEqual(self.path.read_bytes(), self.original)
+
+    def test_review_persists_and_rebuilds(self):
+        data = pd.DataFrame([row() | {"是否城投":"待核","债券简称":"甲","所属集团":"","统一社会信用代码":"",
+             "区县":"","行政层级":"","债券类型":"中期票据","发行方式":"公募","币种":"人民币"}])
+        write_csv(data,self.path)
+        self.assertEqual(national_frame(self.data)["层级"].item(),0)
+        save_review(self.data, {"发行人":"新主体", "曾用名":"杭州(甲)", "层级":2,"依据":"示例", "实际控制人":"甲"})
+        updated = national_frame(self.data)
+        self.assertEqual(updated["发行人"].item(),"新主体")
+        self.assertEqual(updated["层级"].item(),2)
+        save_review(self.data, {"发行人":"新主体","曾用名":"杭州(甲)","层级":-1,"依据":"剔除"})
+        self.assertTrue(national_frame(self.data,False).empty)
+
+    def test_supplement_validates_currency_and_merges(self):
+        base = row() | {"是否城投":"是","所属集团":"","统一社会信用代码":"", "区县":"","行政层级":"",
+                        "债券类型":"中期票据","发行方式":"公募","币种":"人民币"}
+        write_csv(pd.DataFrame([base]), self.path)
+        extra = base | {"发行规模(亿元)":12,"补录依据":"示例"}
+        def upload(d):
+            save_supplement(self.data,pd.DataFrame([d]).to_csv(index=False).encode("utf-8-sig"))
+        with self.assertRaises(ValueError):
+            upload(extra | {"币种":"USD"})
+        upload(extra)
+        upload(extra)
+        self.assertEqual(national_frame(self.data)["发行规模(亿元)"].item(),"12")
 
     def test_empty_cache_merge_is_idempotent(self):
         fresh = pd.DataFrame([row("002", start="2026-01-01", end="2027-01-01")])

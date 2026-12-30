@@ -41,6 +41,17 @@ COLUMN_MAP = {
     "状态": "status",
     "数据来源": "data_source",
     "数据截止日": "data_asof",
+    "原发行人": "original_issuer",
+    "层级": "tier",
+    "证据": "evidence",
+    "金融类": "financial",
+    "功能": "role",
+    "依据": "reference",
+    "实际控制人": "controller",
+    "曾用名": "aliases",
+    "是否永续": "perpetual",
+    "最后观测日": "last_seen",
+    "补录依据": "supplement_source",
 }
 
 REQUIRED_COLUMNS = ["bond_code", "issuer", "city", "issue_amount", "value_date", "maturity_date"]
@@ -49,8 +60,11 @@ def load_bonds(
     file_bytes: bytes | None = None,
     builtin_path: str | None = None,
     extra_paths: tuple[str, ...] = (),
+    frame: pd.DataFrame | None = None,
 ) -> pd.DataFrame:
-    if file_bytes is not None:
+    if frame is not None:
+        raw = frame.copy()
+    elif file_bytes is not None:
         raw = pd.read_csv(io.BytesIO(file_bytes), encoding="utf-8-sig", dtype={"债券代码": str, "bond_code": str, "统一社会信用代码": str})
     else:
         paths = [Path(builtin_path) if builtin_path else Path(__file__).parent / "data/bonds_sample.csv"]
@@ -60,6 +74,8 @@ def load_bonds(
             raise ValueError("内置数据文件不存在")
         raw = pd.concat(frames, ignore_index=True) if len(frames) > 1 else frames[0]
 
+    if raw.empty:
+        raise ValueError("CSV 中没有数据行")
     raw.columns = [str(c).strip() for c in raw.columns]
     raw = raw.rename(columns=COLUMN_MAP)
 
@@ -121,7 +137,8 @@ def load_bonds(
 
     raw["is_ppn_flag"] = (
         raw["is_ppn"].str.lower().isin(["是", "y", "1", "true"])
-        | raw["bond_type"].str.contains("定向工具", na=False)
+        | raw["bond_type"].str.contains("定向工具|PPN", case=False, na=False)
+        | raw["bond_name"].str.contains("PPN", case=False, na=False)
         | raw["issue_method"].str.contains("定向", na=False)
     )
     raw["is_private_flag"] = raw["issue_method"].str.contains("私募|非公开", na=False)
@@ -168,7 +185,9 @@ def apply_scope(
         out = out[out["issuer_rating"].isin(ratings)]
     if keyword:
         mask = pd.Series(False, index=out.index)
-        for field in ("issuer", "group_name", "bond_code", "bond_name"):
+        for field in ("issuer", "group_name", "bond_code", "bond_name", "original_issuer", "aliases"):
+            if field not in out:
+                continue
             mask |= out[field].str.contains(keyword.strip(), case=False, na=False, regex=False)
         out = out[mask]
     return out

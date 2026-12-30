@@ -1,9 +1,9 @@
 """抓取银行间市场中票（MTN），补充交易所数据缺失的银行间品种。
 
 数据来源：中国货币网（中国外汇交易中心）债券信息查询与债券详情公开接口。
-范围：中期票据（bondType=100010）与超短期融资券（SCP），按发行人名称关键词 + 注册地行政区划筛城投，
+范围：中票、短融和超短融，按名称和行政区划做初筛标记，未命中也保留，
       仅保留到期日在 2016-01-01 之后的债券。
-不含：短融（CP）、PPN（定向工具）、资产支持票据等。
+不含：PPN（定向工具）、资产支持票据等。
 
 用法：
     python scripts/fetch_mtn.py                      # 增量抓取中票（有缓存则续跑）
@@ -27,9 +27,9 @@ import pandas as pd
 import requests
 
 if __package__:
-    from .storage import APP_HOME, write_csv, merge_history, CACHE_DIR
+    from .storage import APP_HOME, write_csv, details_needed, merge_history, CACHE_DIR
 else:
-    from storage import APP_HOME, write_csv, merge_history, CACHE_DIR
+    from storage import APP_HOME, write_csv, details_needed, merge_history, CACHE_DIR
 
 BASE_DIR = APP_HOME
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -38,7 +38,7 @@ from fetch_exchange_bonds import (  # noqa: E402
     MIN_MATURITY,
     GeoIndex,
     GEO_PATH,
-    is_platform_issuer,
+    locate_issuer,
     parse_date,
     parse_float,
 )
@@ -247,6 +247,12 @@ def load_detail_cache(cache_path: Path) -> dict[str, dict]:
     return {}
 
 
+def save_detail_cache(cache, cache_path):
+    temp = cache_path.with_suffix(".json.tmp")
+    temp.write_text(json.dumps(cache, ensure_ascii=False), encoding="utf-8")
+    temp.replace(cache_path)
+
+
 def fetch_details(codes: list[str], cache: dict[str, dict], cache_path: Path, workers: int = 6) -> None:
     pending = [code for code in codes if code not in cache]
     if not pending:
@@ -269,6 +275,7 @@ def fetch_details(codes: list[str], cache: dict[str, dict], cache_path: Path, wo
         for future in as_completed(futures):
             code, info = future.result()
             if info:
+                info['_observed'] = date.today().isoformat()
                 cache[code] = info
                 failed_streak = 0
             else:
@@ -281,18 +288,18 @@ def fetch_details(codes: list[str], cache: dict[str, dict], cache_path: Path, wo
                     pending_future.cancel()
                 break
             if finished % 200 == 0:
-                cache_path.write_text(json.dumps(cache, ensure_ascii=False), encoding="utf-8")
+                save_detail_cache(cache, cache_path)
                 print(f"  详情 {finished}/{len(pending)}")
-    cache_path.write_text(json.dumps(cache, ensure_ascii=False), encoding="utf-8")
+    save_detail_cache(cache, cache_path)
     if abandoned:
         raise SystemExit("详情抓取被限流中断，请稍后重跑脚本续补（缓存会保留）")
 
 
 def to_app_row(record: dict, info: dict, geo: GeoIndex, bond_type: str = "中期票据") -> dict | None:
     issuer = clean_issuer(info.get("entyFullName") or record.get("entyFullName"))
-    ok, location = is_platform_issuer(issuer, geo)
-    if not ok:
+    if not issuer:
         return None
+    ok, location = locate_issuer(issuer, geo)
     province, city, district, level = location
 
     maturity = parse_date(info.get("mrtyDate"))
@@ -302,8 +309,6 @@ def to_app_row(record: dict, info: dict, geo: GeoIndex, bond_type: str = "中期
     issue_date = parse_date(info.get("issueDate"))
 
     amount = parse_float(info.get("issueAmnt"))
-    if amount <= 0:
-        amount = parse_float(info.get("plndIssueAmnt"))
     coupon = parse_float(info.get("parCouponRate"))
     bond_code = str(info.get("bondCode") or "").strip()
     if not bond_code or bond_code == "---":
@@ -319,7 +324,11 @@ def to_app_row(record: dict, info: dict, geo: GeoIndex, bond_type: str = "中期
         "城市": city,
         "区县": district,
         "行政层级": level,
-        "是否城投": "是",
+        "是否城投": "是" if ok else "待核",
+        "债券全称": info.get("bondFullName", ""),
+        "来源编号": info.get("bondDefinedCode", ""),
+        "最后观测日": info.get("_observed", ""),
+        "原始主体名称": info.get("entyFullName", ""),
         "名单来源": "银行间发行人名称关键词 + 行政区划初筛（需复核）",
         "债券类型": bond_type,
         "发行方式": "公募",
@@ -348,7 +357,7 @@ def to_app_row(record: dict, info: dict, geo: GeoIndex, bond_type: str = "中期
 def main() -> None:
     global AS_OF
     parser = argparse.ArgumentParser()
-    parser.add_argument("--refresh", action="store_true", help="忽略列表缓存重新抓取")
+    parser.add_argument("--refresh", action="store_true", help="重新获取所选范围的列表和详情")
     parser.add_argument("--wait", type=int, default=0, metavar="MINUTES", help="接口被限流时最多等待的分钟数")
     parser.add_argument("--from-cache", action="store_true", help="仅用已缓存的详情重建 CSV，不访问网络")
     parser.add_argument("--asof", default=None, metavar="YYYY-MM-DD", help="数据截止日，默认今天")
@@ -392,24 +401,23 @@ def main() -> None:
             # 按名称检索时可能混入其他品种（如 CRMW），用列表里的品种名称精确过滤
             if str(record.get("bondType") or "").strip() != spec["bond_type"]:
                 continue
-            issuer = clean_issuer(record.get("entyFullName"))
-            if not issuer:
-                continue
             issue_start = str(record.get("issueStartDate") or "")
             if issue_start and issue_start < EARLIEST_ISSUE:
                 continue
             # 截止日之后才发行的债券不计入该时点快照
             if issue_start and issue_start > AS_OF.isoformat():
                 continue
-            ok, _ = is_platform_issuer(issuer, geo)
-            if not ok:
-                continue
             seen_codes.add(code)
             candidates.append(record)
-        print(f"初筛命中城投发行主体 {len(candidates)} 只债券")
+        print(f"全市场候选 {len(candidates)} 只债券")
 
         cache = load_detail_cache(detail_cache_path)
-        fetch_details([str(r["bondDefinedCode"]) for r in candidates], cache, detail_cache_path)
+        candidates = details_needed(candidates, output_path, args.refresh)
+        codes = [str(r["bondDefinedCode"]) for r in candidates]
+        if args.refresh:
+            for code in codes:
+                cache.pop(code, None)
+        fetch_details(codes, cache, detail_cache_path)
 
         missing_detail = [r for r in candidates if str(r["bondDefinedCode"]) not in cache]
         if missing_detail:

@@ -4,10 +4,12 @@ const vm = require("node:vm");
 const assert = require("node:assert/strict");
 const html = fs.readFileSync("城投债看板.html", "utf8");
 const code = html.slice(html.lastIndexOf("const D = "), html.lastIndexOf("/* --- 交互 --- */"));
-const context = {document: {querySelector: () => ({})}, privateFlag: process.argv[2] === "1"};
+const context = {document: {querySelector: () => ({})}, privateFlag: process.argv[2] === "1", tier:Number(process.argv[3]||3), expanded:process.argv[4]==="1"};
 const result = vm.runInNewContext(code + `
 if (!S.priv) throw Error("默认应包含私募");
 S.priv = privateFlag;
+S.tier = tier;
+if (expanded) { S.ppn = S.finance = true; S.basis = "p"; }
 S.range = 12;
 const list = rows();
 const calendar = renderCalendar(list).totals.reduce((s,x) => s+x, 0);
