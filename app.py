@@ -16,7 +16,7 @@ from bond_core import (
     underwriter_ranking, weighted_coupon,
 )
 from scripts.sources import NATIONAL, snapshot_paths
-from scripts.universe import TIERS, PENDING, comparison, national_frame, signature, save_review, read_csv, save_supplement
+from scripts.universe import TIERS, PENDING, comparison, pressure, save_controls, CONTROL, LOCAL_CONTROL, national_frame, signature, save_review, read_csv, save_supplement
 
 
 # 打包成 exe 后，__file__ 指向临时解压目录（_MEIPASS），数据写在那里退出即丢失。
@@ -262,7 +262,7 @@ st.sidebar.divider()
 st.sidebar.subheader("标债口径")
 only_urban = False
 if is_national:
-    scope = st.sidebar.radio("主体范围", [*TIERS, "全部已采集主体"], index=2,
+    scope = st.sidebar.radio("主体范围", [*TIERS, "全部已采集主体"], index=3,
                              help="四层逐级包含。全部已采集主体另含央企、民企和未核实主体。")
     include_finance = st.sidebar.checkbox("包含金融类主体", value=False)
     checked_only = st.sidebar.checkbox("仅限有公开资料或人工复核的主体", value=False)
@@ -327,11 +327,12 @@ if is_national:
     if registry_panel.open:
         with registry_panel:
             st.caption("此处展示全部已入库主体，与上方口径独立。人工复核资料仅保存在本机，覆盖自动分类。")
+            st.caption("支持搜索上级控制方。控制链由发行人指向最终控制方，括号中为披露的持股百分比。仅披露实控人时省略中间层。")
             query = st.text_input("检索主体库", placeholder="例如 广州地铁、常高新、蜀道")
             pool = raw
             if query.strip():
                 matched = pd.Series(False, index=raw.index)
-                for field in ["issuer","aliases","original_issuer","bond_code","bond_name"]:
+                for field in ["issuer","aliases","original_issuer","bond_code","bond_name","控制链"]:
                     matched |= raw[field].str.contains(query.strip(), case=False, regex=False, na=False)
                 pool = raw[matched]
             if st.checkbox("只列待复核主体"):
@@ -341,7 +342,7 @@ if is_national:
             info["纳入起点"] = info["tier"].map(tier_names)
             info["参考链接"] = info["reference"].where(info["reference"].str.startswith(("http://","https://")), "")
             output = info[["issuer","纳入起点","role","financial","province","city","evidence","参考链接","reference",
-                           "controller","group_name","uscc","aliases","曾为平台","转型状态"]].rename(columns=names)
+                           "controller","控制链","穿透依据","group_name","uscc","aliases","曾为平台","转型状态"]].rename(columns=names)
             st.caption(f"匹配 {len(output):,} 家主体、{len(pool):,} 条记录。层级属于研究分类，不能视作官方平台认定。")
             st.dataframe(output, hide_index=True, height=260, width="stretch",
                          column_config={"参考链接":st.column_config.LinkColumn("资料", display_text="查看")})
@@ -366,6 +367,19 @@ if is_national:
                             except (ValueError, OSError, TimeoutError) as exc:
                                 st.error(str(exc))
             st.divider()
+            st.markdown("**维护股权穿透关系**")
+            st.caption("每行一条经核实的控制关系。仅限已确认地方控制的主体，普通参股不填。逐级填写至地方国资委等最终控制方。"
+                       "上传将整体替换本机关系表，个别主体的人工复核优先。本机关系也会写入导出的离线看板。")
+            local_path = BASE_DIR/"data"/LOCAL_CONTROL
+            template = local_path if local_path.exists() else CONTROL
+            st.download_button("下载本机关系表或公开示例", read_csv(template).to_csv(index=False).encode("utf-8-sig"), "控制关系.csv")
+            controls = st.file_uploader("地方控制关系 CSV", type=["csv"], key="controls_file")
+            if controls and st.button("校验并替换本机关系表"):
+                try:
+                    save_controls(BASE_DIR/"data", controls.getvalue())
+                    st.rerun()
+                except (ValueError, OSError, TimeoutError) as exc:
+                    st.error(str(exc))
             st.markdown("**补录债券及已核实金额**")
             st.caption("重建离线看板会包含本机补录和复核后的分类，分享前请检查数据范围。")
             st.caption("用于 PPN、折算后的境外债及历史补录。同来源、代码、起息日、发行人一致时，填写的非空字段覆盖该券。请注明资料依据。")
@@ -377,6 +391,8 @@ if is_national:
                 except (ValueError, OSError, TimeoutError) as exc:
                     st.error(str(exc))
             st.download_button("下载补录模板", "债券代码,债券简称,发行人,省份,城市,债券类型,发行方式,是否PPN,币种,发行规模(亿元),票面利率(%),起息日,到期日,数据来源,数据截止日,补录依据\n".encode("utf-8-sig"), "债券补录模板.csv")
+    if st.sidebar.checkbox("仅看有实控人记录的主体"):
+        scoped = scoped[scoped["控制链"].ne("")]
     if perpetual_only:
         scoped = scoped[scoped["perpetual"].eq("是")]
     if not include_finance:
@@ -389,7 +405,7 @@ if is_national:
         summary = comparison(layered)
         st.dataframe(summary, hide_index=True, width="stretch",column_config={
             col:number_col(col, "%.2f") for col in summary.columns[4:]})
-        st.caption("狭义城投以城市建设为主，广义加入交通与公用事业，泛城投再加产业投资及国资运营，地方国企另含已核实产业类。"
+        st.caption("狭义城投以城市建设为主，广义加入交通与公用事业，泛城投再加产业投资及国资运营，地方国企全口径另含已识别的地方产业类及控股子公司，尚未覆盖全部地方国企。"
                    "主体数含历史到期记录，存续主体只统计仍有存续债券的发行人。规则初筛计入口径，待复核主体仅在全部已采集主体中展示。")
         delta_choice = st.selectbox("查看某一层新增主体", ["选择层级", *TIERS])
         if delta_choice in TIERS:
@@ -454,6 +470,22 @@ amount_count = int(live["issue_amount"].gt(0).sum())
 coverage = f"{amount_count / len(live):.1%}" if len(live) else "—"
 st.caption(f"存续 {len(live):,} 只，涉及 {live.issuer.nunique():,} 家主体，规模披露率 {coverage}，缺失 {len(live) - amount_count:,} 只。"
            "余额按发行规模估算，假设到期一次还本。缺失金额只计入只数。")
+
+if is_national:
+    with st.expander("省级财政压力 · 存量、到期与年度净融资", expanded=True):
+        if scope == "全部已采集主体":
+            st.info("含央企及民企，暂停计算。请选择地方国企或城投范围。")
+        else:
+            table = pressure(df, asof)
+            if table.empty:
+                st.info("当前地区或截止日缺少可匹配的完整年度数据。")
+            else:
+                year = table["年度"].iloc[0]
+                st.caption(f"按当前筛选汇总至省级，分母为 {year} 年全省一般公共预算收入和 GDP，年度净融资也取 {year} 年。"
+                           "市县或单一主体筛选后仅代表其占全省的比例。未识别省份不计，缺金额可能低估。仅作比较，不代表政府债务率。")
+                st.dataframe(table.round(3), hide_index=True, width="stretch", height=255)
+                st.download_button("下载省级财政压力表",table.to_csv(index=False).encode("utf-8-sig"),"财政压力.csv")
+                st.caption("[预算收入汇总](https://lecondata.com/ML6/Sheet1_2025%E5%B9%B431%E4%B8%AA%E7%9C%81%E5%9F%9F%E5%9C%B0%E6%96%B9%E8%B4%A2%E6%94%BF%E4%B8%80%E8%88%AC%E5%85%AC%E5%85%B1%E9%A2%84%E7%AE%97%E6%94%B6%E5%85%A5%28%E4%BA%BF%E5%85%83%29_lecondata.html) · [对外经贸大学 GDP 统计表](https://delab.uibe.edu.cn/docs/2026-04/abbba6bbe4fa433d8d5f3dc85f7a9206.pdf#page=2)")
 
 tab_city, tab_compare, tab_maturity, tab_issuer, tab_issue, tab_data = st.tabs(
     ["城市全景", "区域对比", "到期日历", "主体全景", "发行与承销", "数据说明"], key="views", on_change="rerun"

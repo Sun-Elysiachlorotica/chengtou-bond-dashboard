@@ -29,3 +29,4 @@ data/*.sqlite*
 data/.market.lock
 data/issuer_reviews.csv
 data/supplement.csv
+data/control_local.csv

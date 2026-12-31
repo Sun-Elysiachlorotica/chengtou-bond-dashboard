@@ -12,7 +12,7 @@ import pandas as pd
 import bond_core as core
 from scripts import update_all as update
 from scripts.export_html import DATA_FILES
-from scripts.universe import national_frame, save_review, save_supplement, comparison
+from scripts.universe import pressure, fiscal_data, save_controls, national_frame, save_review, save_supplement, comparison
 from scripts.storage import details_needed, merge_history, write_csv
 
 
@@ -93,6 +93,13 @@ class Calculations(unittest.TestCase):
             df = df[df.is_issued]
             js = subprocess.check_output(["node", "tests/metrics.js", str(int(private)), str(tier), str(int(expanded))], encoding="utf-8")
             values = json.loads(js)
+            if tier < 5:
+                table = pressure(df,cutoff)
+                self.assertEqual(len(table),len(values["fiscal"]))
+                for region, *amounts in values["fiscal"]:
+                    result = table.set_index("省份").loc[region]
+                    for computed, expected in zip(result, amounts, strict=True):
+                        self.assertAlmostEqual(computed, expected, places=5)
             self.assertEqual(values["live"], df[df.is_outstanding].issuer.nunique())
             self.assertEqual(values["outN"], int(df.is_outstanding.sum()))
             for key, field in [("bal", "outstanding_asof"), ("f3", "future_3m_amount"),
@@ -250,6 +257,40 @@ class Updates(unittest.TestCase):
         self.assertEqual(self.path.read_bytes(), self.original)
         with update.FileLock(str(self.data / ".update.lock")):
             self.assertEqual(update.run(self.data, log=lambda line: None), 2)
+
+    def test_control_import_and_cycles(self):
+        def save(parent):
+            file = ("主体,控制方,层级,功能,省份,依据\n"
+                    "杭州(甲),测试集团,4,产业,浙江省,测试文件\n"
+                    f"测试集团,{parent},3,投资,浙江省,测试文件\n")
+            save_controls(self.data,file.encode("utf8"))
+        save("杭州市国资委")
+        result = national_frame(self.data)
+        self.assertEqual(result["控制链"].item(), "测试集团 → 杭州市国资委")
+        self.assertEqual(result["层级"].item(), 4)
+        for invalid in ["杭州(甲)", "未披露公司", "国务院国资委"]:
+            with self.assertRaises(ValueError):
+                save(invalid)
+        self.assertEqual(national_frame(self.data)["实际控制人"].item(), "杭州市国资委")
+
+    def test_annual_flows_and_no_future_budget(self):
+        data = load([row("1",start="2025-02-01",end="2027-02-01"),
+                     row("2",amount=3,start="2024-01-01",end="2025-09-01"),
+                     row("3",amount=6,start="2026-01-01",end="2027-06-01")])
+        data["province"] = "浙江省"
+        df = metrics(data,"2026-12-30")
+        report = pressure(df,pd.Timestamp("2026-12-30")).iloc[0]
+        self.assertEqual(report["年度净融资"],7)
+        self.assertEqual(report["估算存量"],16)
+        self.assertEqual(report["未来一年到期"],16)
+        self.assertTrue(pressure(df,pd.Timestamp("2025-12-31")).empty)
+        annual = fiscal_data().set_index("省份")
+        self.assertEqual(len(annual), 31)
+        self.assertTrue(annual["年度"].eq(2025).all())
+        self.assertEqual(annual.at["江苏省","GDP"],142351.5)
+        self.assertEqual(annual.at["广东省","一般公共预算收入"],13938.94)
+        self.assertAlmostEqual(annual["GDP"].sum(),1393767.3)
+        self.assertAlmostEqual(annual["一般公共预算收入"].sum(),122082.24)
 
     def test_all_steps_have_unique_outputs(self):
         names = [name for _, name, _ in update.build_steps()]

@@ -15,6 +15,8 @@ datas = [
     ("data/bonds_abn.csv", "data"),
     ("data/bonds_abs.csv", "data"),
     ("data/pending.csv", "data"),
+    ("scripts/control.csv", "scripts"),
+    ("scripts/fiscal.csv", "scripts"),
     ("scripts/issuer_seeds.csv", "scripts"),
     ("scripts/public_records.csv", "scripts"),
     ("data/bonds_green.csv", "data"),

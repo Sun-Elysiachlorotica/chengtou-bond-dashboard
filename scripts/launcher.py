@@ -16,7 +16,7 @@ import urllib.request
 import webbrowser
 from pathlib import Path
 
-MARKER = Path(tempfile.gettempdir()) / "chengtou_bond_app.port"
+MARKER = Path(tempfile.gettempdir()) / "chengtou_bond_app_v21.port"
 
 
 def resource_dir() -> Path:

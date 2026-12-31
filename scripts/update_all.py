@@ -126,7 +126,7 @@ def run_locked(target, stage, log, progress, since_year=None):
     staged = stage / "data"
     staged.mkdir()
     cache = target.parent / "scripts" / ".cache"
-    for name in ("issuer_reviews.csv", "supplement.csv", "pending.csv"):
+    for name in ("issuer_reviews.csv", "control_local.csv", "supplement.csv", "pending.csv"):
         if (target / name).is_file():
             shutil.copy2(target / name, staged / name)
     changed, failed = [], []

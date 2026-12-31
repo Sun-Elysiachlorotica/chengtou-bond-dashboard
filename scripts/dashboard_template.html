@@ -185,7 +185,7 @@
   <div class="filters">
     <div><label>主体范围</label><select id="f-tier">
       <option value="1">狭义城投</option><option value="2">广义城投</option>
-      <option value="3" selected>泛城投</option><option value="4">地方国企</option>
+      <option value="3">泛城投</option><option value="4" selected>地方国企全口径</option>
       <option value="5">全部已采集主体</option></select></div>
     <div><label>省份</label><select id="f-prov"></select></div>
     <div><label>城市</label><select id="f-city"></select></div>
@@ -205,6 +205,16 @@
     <div class="quality" id="quality"></div>
     <div class="card"><h3>口径对比 · 点击切换范围</h3>
       <div id="tiers"></div><div class="muted" id="boundary"></div>
+    </div>
+    <div class="card">
+      <h3>省级财政压力 · 亿元及百分比</h3>
+      <div id="pressure" style="max-height:268px;overflow:auto"></div>
+      <p class="muted">当前筛选的债券按省汇总，地区细分仍以全省数据为分母。缺金额及省份可能低估。仅供研究，不代表政府债务率。
+      <a href="https://lecondata.com/ML6/Sheet1_2025%E5%B9%B431%E4%B8%AA%E7%9C%81%E5%9F%9F%E5%9C%B0%E6%96%B9%E8%B4%A2%E6%94%BF%E4%B8%80%E8%88%AC%E5%85%AC%E5%85%B1%E9%A2%84%E7%AE%97%E6%94%B6%E5%85%A5%28%E4%BA%BF%E5%85%83%29_lecondata.html" target="_blank" rel="noopener">预算收入</a> · <a href="https://delab.uibe.edu.cn/docs/2026-04/abbba6bbe4fa433d8d5f3dc85f7a9206.pdf#page=2" target="_blank" rel="noopener">地区 GDP</a></p>
+      <details><summary>股权穿透 · 查看当前范围的控制链和依据</summary>
+        <p>由发行人指向最终控制方，括号中为披露的持股百分比。部分资料仅披露实控人。</p>
+        <input id="chain-query" placeholder="搜索发行人或控制方"><div id="chains" style="max-height:270px;overflow:auto"></div>
+      </details>
     </div>
     <div class="charts">
     <div class="card"><h3>月度到期金额（未来 24 个月，亿元）</h3><div class="chart" id="c-month"></div></div>
@@ -322,7 +332,7 @@ const fmt = (v, d = 1) => (v == null || isNaN(v)) ? '—' : Number(v).toLocaleSt
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const dstr = n => n ? `${Math.floor(n/10000)}-${String(Math.floor(n/100)%100).padStart(2,'0')}-${String(n%100).padStart(2,'0')}` : '';
 
-let S = {tier:3, finance:false, checked:false, ppn:false, prov: '', city: '', priv: true, basis: 'm', sortKey: 'bal', sortDir: -1, page: 1, kw: '', range: 24};
+let S = {tier:4, finance:false, checked:false, ppn:false, prov: '', city: '', priv: true, basis: 'm', sortKey: 'bal', sortDir: -1, page: 1, kw: '', range: 24};
 
 function amt(r){ return r[8] || 0; }
 function repay(r){
@@ -575,12 +585,47 @@ function renderTiers(){
   $('#boundary').textContent = S.tier===5 ? '全部已采集主体含央企、民企及待复核主体，不能按地方国企债务解读。'
     : '主体数含历史到期记录。各层依次加入城市建设、公共服务、综合投资与地方产业类主体。研究分类含规则初筛，未经逐家产权核验。';
 }
+function pressureRows(list){
+  const year=Math.max(...D.fiscal.map(x=>x.年度).filter(y=>y<AY));
+  const byProv=new Map();
+  for(const f of D.fiscal.filter(x=>x.年度===year)){
+    byProv.set(f.省份,{...f,bal:0,due:0,net:0,count:0});
+  }
+  for(const r of list){
+    const x=byProv.get(D.prov[r[3]]);
+    if(!x) continue;
+    x.count++;
+    if(isOut(r)) x.bal+=amt(r);
+    if(isF12(r)) x.due+=amt(r);
+    if(Math.floor(r[10]/10000)===year) x.net+=amt(r);
+    if(Math.floor(repay(r)/10000)===year) x.net-=amt(r);
+  }
+  return [...byProv.values()].filter(x=>x.count).map(x=>[x.省份,year,x.一般公共预算收入,x.GDP,x.bal,x.due,x.net,
+    100*x.bal/x.一般公共预算收入,100*x.due/x.一般公共预算收入,100*x.net/x.GDP]).sort((a,b)=>b[7]-a[7]);
+}
+function renderPressure(list){
+  const data=pressureRows(list);
+  const labels=['省份','年度','一般公共预算收入','GDP','估算存量','未来一年到期','年度净融资','存量/收入(%)','到期/收入(%)','净融资/GDP(%)'];
+  $('#pressure').innerHTML=S.tier===5?'全部主体含央企、民企，暂停计算。':!data.length?'暂无对应完整年度数据':
+    '<table><thead><tr>'+labels.map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+
+    data.map(row=>'<tr>'+row.map((v,i)=>'<td>'+ (i<2?esc(v):fmt(v,i<7?1:3))+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
+  const visible=new Set(list.map(r=>D.issuer[r[2]]));
+  const display=()=>{
+    const q=$('#chain-query').value.trim();
+    $('#chains').innerHTML=Object.entries(D.chains).filter(([name,[path]])=>visible.has(name)&&(name+path).includes(q))
+      .map(([name,[path,sources]])=>'<p>'+esc(name)+' → '+esc(path)+' '+sources.split(' ').filter(u=>/^https?:\/\//.test(u))
+        .map((u,i)=>'<a target="_blank" rel="noopener" href="'+esc(u)+'">依据'+(i+1)+'</a>').join(' ')+'</p>').join('')||'当前范围没有匹配的控制链';
+  };
+  $('#chain-query').oninput=display;
+  display();
+}
 function renderAll(){
   renderTiers();
   const list = rows();
   const m = metrics(list);
   $('#scope').textContent = `筛选后 ${list.length} 只 · ${m.issuers} 家主体`;
   renderKpis(list, m);
+  renderPressure(list);
   if ($('#p1').classList.contains('on')){ renderMonthChart(list); renderProvChart(list); }
   if ($('#p2').classList.contains('on')) renderCityTable(list);
   if ($('#p3').classList.contains('on')) calCache = renderCalendar(list);

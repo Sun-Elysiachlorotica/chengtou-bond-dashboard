@@ -26,7 +26,10 @@ DB = "market.sqlite"
 REVIEWS = "issuer_reviews.csv"
 SUPPLEMENT = "supplement.csv"
 PENDING = "pending.csv"
-SCHEMA = "2.0.5"
+SCHEMA = "2.1"
+LOCAL_CONTROL = "control_local.csv"
+CONTROL = SEEDS.with_name("control.csv")
+FISCAL = SEEDS.with_name("fiscal.csv")
 FINANCE = "金融|融资租赁|金控|银行|保险|证券|信托|保理|担保"
 PUBLIC = "地铁|轨道|高速|交通|交投|铁路|公路|机场|港口|港务|公交|水务|供水|水利|环保|公用|燃气|供热|热力|文旅|旅游|农业|乡村|能源|停车"
 CORE = "城投|城建|城市建设|城市投资|市政|基础设施|土地开发|旧城改造|棚户区|安居|保障房|园区开发|开发区建设|城市开发|城市更新"
@@ -75,9 +78,98 @@ def save_supplement(directory, payload):
         write_csv(rows.drop_duplicates(["数据来源","发行人","债券代码","起息日"],keep="last"),dest)
 
 
+def control_index(edges, seeds):
+    """仅沿披露的控制关系穿透。少数股权须另有控制依据，集团名称不产生控制关系。"""
+    parents = {}
+    for edge in edges.to_dict("records"):
+        name, owner = norm(edge["主体"]), edge["控制方"].strip()
+        if not name or not owner or not edge["依据"].strip() or name in parents:
+            raise ValueError(f"控制关系缺失或重复，请复核 {name}")
+        parents[name] = (owner, edge["披露持股(%)"], edge["依据"])
+    for row in seeds.to_dict("records"):
+        if row["实际控制人"]:
+            parents.setdefault(norm(row["发行人"]), (row["实际控制人"], "", row["依据"]))
+    paths = {}
+    for start in parents:
+        seen, steps, sources = set(), [], []
+        current = start
+        while norm(current) in parents:
+            key = norm(current)
+            if key in seen:
+                raise ValueError(f"控制链循环，请复核 {start}")
+            seen.add(key)
+            current, share, source = parents[key]
+            steps.append(current + (f"〔{share}〕" if share else ""))
+            sources.append(source)
+        if not re.search(r".+(国资委|人民政府|管委会|财政局|财政厅|国有资产监督管理委员会)$", current) or current.startswith(("国务院","中央")):
+            continue
+        paths[start] = (current, " → ".join(steps), " ".join(dict.fromkeys(sources)))
+    return paths
+
+
+def combined_edges(local=None):
+    base = read_csv(CONTROL)
+    if local is None:
+        return base
+    required = ["主体", "控制方", "省份", "层级", "功能", "依据"]
+    if local.empty or any(k not in local or local[k].str.strip().eq("").any() for k in required):
+        raise ValueError("请按模板填写主体、控制方、省份、层级、功能和依据")
+    if not local["层级"].isin(["1","2","3","4"]).all() or not local["省份"].isin(fiscal_data()["省份"]).all():
+        raise ValueError("层级应为 1 至 4，省份请填写省级行政区全称")
+    if "金融类" in local and not local["金融类"].isin(["是","否",""]).all():
+        raise ValueError("金融类只允许是、否或空白")
+    prior = base[~base["主体"].map(norm).isin(local["主体"].map(norm))]
+    combined = pd.concat([prior,local.reindex(columns=base.columns)],ignore_index=True).fillna("")
+    paths = control_index(combined, read_csv(SEEDS))
+    if not local["主体"].map(norm).isin(paths).all():
+        raise ValueError("控制链未到达已知地方国资委、政府、管委会或财政部门，请补齐中间关系")
+    return combined
+
+
+def save_controls(directory, payload):
+    records = read_csv(io.BytesIO(payload))
+    combined_edges(records)
+    with FileLock(str(directory / ".update.lock"), timeout=2):
+        write_csv(records.reindex(columns=read_csv(CONTROL).columns), directory / LOCAL_CONTROL)
+
+
+def fiscal_data():
+    frame = pd.read_csv(FISCAL)
+    if (frame.duplicated(["省份","年度"]).any() or frame.isna().any().any()
+            or not frame[["一般公共预算收入","GDP"]].gt(0).all().all()):
+        raise ValueError("财政数据缺失、重复或分母非正")
+    return frame
+
+
+def pressure(df, asof):
+    # 所有分子均由当前筛选计算。历史净融资与 GDP 同年。
+    base = fiscal_data()
+    base = base[base["年度"] < asof.year]
+    if base.empty:
+        return pd.DataFrame()
+    year = int(base["年度"].max())
+    base = base[base["年度"] == year]
+    flows = (df["value_date"].dt.year.eq(year).astype(int)
+             - df["repay_date"].dt.year.eq(year).astype(int)) * df["issue_amount"]
+    amounts = df.assign(年度净融资=flows).groupby("province").agg(
+        估算存量=("outstanding_asof","sum"), 未来一年到期=("future_12m_amount","sum"),
+        年度净融资=("年度净融资","sum"))
+    result = base.merge(amounts, left_on="省份", right_index=True)
+    for field, denominator in [("估算存量","一般公共预算收入"),("未来一年到期","一般公共预算收入"),("年度净融资","GDP")]:
+        result[field + ("/GDP(%)" if denominator == "GDP" else "/收入(%)")] = 100 * result[field] / result[denominator]
+    return result.sort_values("估算存量/收入(%)", ascending=False)
+
+
 def classify(frame, directory):
     facts = read_csv(SEEDS)
+    local = directory / LOCAL_CONTROL
+    edges = combined_edges(read_csv(local) if local.exists() else None)
+    paths = control_index(edges, facts)
+    extra = edges[edges["主体"].map(norm).isin(paths)].rename(columns={"主体":"发行人"})
+    facts = pd.concat([facts, extra], ignore_index=True).fillna("")
     facts["证据"] = "公开资料"
+    if local.exists():
+        facts.loc[facts["发行人"].map(norm).isin(read_csv(local)["主体"].map(norm)), "证据"] = "人工复核"
     if (directory / REVIEWS).exists():
         manual = read_csv(directory / REVIEWS)
         manual["证据"] = "人工复核"
@@ -118,10 +210,18 @@ def classify(frame, directory):
                    "依据":"名称及行政区划初筛，产权未验证" if tier else "缺少足以纳入的主体证据"}
         row["层级"] = int(row["层级"])
         row["金融类"] = row.get("金融类") or ("是" if re.search(FINANCE, name) else "否")
+        chain = paths.get(norm(name))
+        if row["证据"] == "人工复核" and not row.get("控制方"):
+            controller = row.get("实际控制人")
+            chain = (controller, controller, row["依据"]) if controller else None
+        if chain:
+            row["实际控制人"], row["控制链"], row["穿透依据"] = chain
+            if " → " in row["控制链"] and not row.get("所属集团"):
+                row["所属集团"] = row["控制链"].split(" → ")[-2].split("〔")[0]
         issuers.append(row)
     registry = pd.DataFrame(issuers).set_index("发行人")
     for col in ["省份", "城市", "所属集团", "统一社会信用代码", "实际控制人", "曾用名", "曾为平台", "转型状态",
-                "功能", "依据", "证据", "金融类", "层级"]:
+                "功能", "依据", "证据", "金融类", "层级", "控制链", "穿透依据"]:
         values = registry[col] if col in registry else pd.Series(dtype=str)
         mapped = data["发行人"].map(values)
         if col in data:
@@ -147,13 +247,13 @@ def classify(frame, directory):
 
 
 def inputs(directory):
-    return snapshot_paths(directory) + [p for p in (SEEDS, directory / REVIEWS, directory / SUPPLEMENT,
+    return snapshot_paths(directory) + [p for p in (SEEDS, directory / LOCAL_CONTROL, directory / REVIEWS, directory / SUPPLEMENT,
                                                    directory / PENDING) if p.exists()]
 
 
 def signature(directory):
     # 桌面版每次解包时间不同，内置资料按内容判定。
-    assets = hashlib.sha256(SEEDS.read_bytes() + PUBLIC_RECORDS.read_bytes()).hexdigest()
+    assets = hashlib.sha256(SEEDS.read_bytes() + PUBLIC_RECORDS.read_bytes() + CONTROL.read_bytes()).hexdigest()
     return repr((SCHEMA, assets,
                  [(p.name,p.stat().st_size,p.stat().st_mtime_ns) for p in inputs(directory) if p != SEEDS]))
 
@@ -205,6 +305,7 @@ def build_database(directory, stamp):
     data = classify(full, directory)
     issuer_fields = ["发行人","层级","功能","金融类","证据","依据","实际控制人","所属集团","统一社会信用代码",
                      "曾用名","曾为平台","转型状态","省份","城市","行政层级"]
+    issuer_fields.extend(["控制链","穿透依据"])
     issuers = data[issuer_fields].drop_duplicates("发行人")
     pending = read_csv(directory / PENDING) if (directory / PENDING).exists() else pd.DataFrame(columns=["来源编号","发行人","品种"])
     if "来源编号" in data:

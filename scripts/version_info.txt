@@ -1,7 +1,7 @@
 VSVersionInfo(
   ffi=FixedFileInfo(
-    filevers=(2, 0, 0, 0),
-    prodvers=(2, 0, 0, 0),
+    filevers=(2, 1, 0, 0),
+    prodvers=(2, 1, 0, 0),
     mask=0x3f,
     flags=0x0,
     OS=0x40004,
@@ -14,12 +14,12 @@ VSVersionInfo(
       StringTable('080404b0', [
         StringStruct('CompanyName', '孙海天'),
         StringStruct('FileDescription', '城投债观察'),
-        StringStruct('FileVersion', '2.0.0.0'),
+        StringStruct('FileVersion', '2.1.0.0'),
         StringStruct('InternalName', 'chengtou-bond'),
         StringStruct('LegalCopyright', 'Copyright (C) 2026 孙海天 sunhaitian@zju.edu.cn'),
         StringStruct('OriginalFilename', '城投债观察.exe'),
         StringStruct('ProductName', '城投债观察'),
-        StringStruct('ProductVersion', '2.0.0.0'),
+        StringStruct('ProductVersion', '2.1.0.0'),
         StringStruct('Comments', '数据来源：上交所、深交所、中国货币网公开披露；仅供研究参考，不构成投资建议')
       ])
     ]),

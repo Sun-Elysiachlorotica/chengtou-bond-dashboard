@@ -16,11 +16,11 @@ import pandas as pd
 if __package__:
     from .sources import NATIONAL
     from .storage import APP_HOME
-    from .universe import national_frame
+    from .universe import national_frame, fiscal_data
 else:
     from sources import NATIONAL
     from storage import APP_HOME
-    from universe import national_frame
+    from universe import national_frame, fiscal_data
 
 BASE_DIR = APP_HOME
 SCRIPT_DIR = Path(__file__).resolve().parent
@@ -132,6 +132,9 @@ def build_payload(df: pd.DataFrame) -> dict:
 
     return {
         "asof": asof,
+        "fiscal": fiscal_data().to_dict("records"),
+        "chains": {name:[chain, source] for name, chain, source in
+                   df[["发行人","控制链","穿透依据"]].drop_duplicates().values if chain},
         "oldest": min((day for day in to_int_date(df["数据截止日"]) if day), default=asof),
         "prov": provs,
         "city": city_names,
