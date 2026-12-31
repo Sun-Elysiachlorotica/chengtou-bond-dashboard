@@ -35,6 +35,7 @@ for asset in ("pca-code.json", "dashboard_template.html", "echarts.min.js"):
     datas.append((f"scripts/{asset}", "scripts"))
 
 # 只取运行必需的静态资源，避免把测试数据打进包里
+datas += collect_data_files("pypdfium2") + collect_data_files("pypdfium2_raw") + collect_data_files("pdfminer")
 datas += collect_data_files("streamlit")
 datas += collect_data_files("plotly")
 datas += collect_data_files("altair")
@@ -44,7 +45,7 @@ for pkg in ("streamlit", "plotly", "altair", "pandas", "numpy", "pyarrow", "pack
     except Exception:
         pass
 
-binaries = collect_dynamic_libs("pyarrow") + collect_dynamic_libs("streamlit")
+binaries = collect_dynamic_libs("pypdfium2_raw") + collect_dynamic_libs("pyarrow") + collect_dynamic_libs("streamlit")
 
 def _skip_tests(name: str) -> bool:
     return ".tests" not in name and ".test" not in name
@@ -53,6 +54,7 @@ def _skip_tests(name: str) -> bool:
 hiddenimports = collect_submodules("streamlit", filter=_skip_tests)
 hiddenimports += collect_submodules("pyarrow", filter=_skip_tests)
 hiddenimports += [
+    "scripts.prospectus", "pdfplumber", "pypdfium2", "pypdfium2_raw",
     "bond_core", "scripts.sources", "scripts.update_all", "scripts.universe", "sqlite3", "filelock", "requests",
     "plotly.express",
     "plotly.graph_objects",

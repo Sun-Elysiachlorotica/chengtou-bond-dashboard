@@ -26,7 +26,7 @@ DB = "market.sqlite"
 REVIEWS = "issuer_reviews.csv"
 SUPPLEMENT = "supplement.csv"
 PENDING = "pending.csv"
-SCHEMA = "2.1"
+SCHEMA = "3.0"
 LOCAL_CONTROL = "control_local.csv"
 CONTROL = SEEDS.with_name("control.csv")
 FISCAL = SEEDS.with_name("fiscal.csv")
@@ -101,7 +101,7 @@ def control_index(edges, seeds):
             current, share, source = parents[key]
             steps.append(current + (f"〔{share}〕" if share else ""))
             sources.append(source)
-        if not re.search(r".+(国资委|人民政府|管委会|财政局|财政厅|国有资产监督管理委员会)$", current) or current.startswith(("国务院","中央")):
+        if not re.search(r".+(国资委|人民政府|管委会|财政局|财政厅|国有资产监督管理委员会|国有资产管理局)$", current) or current.startswith(("国务院","中央")):
             continue
         paths[start] = (current, " → ".join(steps), " ".join(dict.fromkeys(sources)))
     return paths
@@ -293,7 +293,9 @@ def build_database(directory, stamp):
     full.loc[correction, "补录依据"] = "https://static.sse.com.cn/bond/bridge2/disclosure/announcement/c/202407/046038_20240701_3BUR.pdf#page=65"
     # 用户提供正式代码时，撤下同名、同主体、同起息日的临时编号。
     reported = full["来源文件"].eq(PUBLIC_RECORDS.name)
-    ppn_keys = [full["发行人"].map(norm),full["债券简称"].map(norm),full["起息日"]]
+    # 有些募集说明书仅披露发行日。正式来源出现后按发行人和年度简称替换临时记录。
+    names = full["债券简称"].map(norm).str.upper().str.replace(r"\((绿色|科创票据)\)$","",regex=True)
+    ppn_keys = [full["发行人"].map(norm), names]
     full = full[~(reported & (~reported).groupby(ppn_keys).transform("any"))].copy()
     if "是否PPN" not in full:
         full["是否PPN"] = ""

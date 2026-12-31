@@ -323,6 +323,44 @@ if is_national:
                + ("仅资料与人工复核" if checked_only else "包含规则初筛，需核实产权及业务"))
     names = {"issuer":"发行人","role":"功能","financial":"金融类","controller":"实际控制人","province":"省份","city":"城市",
              "evidence":"证据","reference":"依据","aliases":"曾用名","group_name":"所属集团","uscc":"统一社会信用代码"}
+    with st.expander("募集说明书解析 · PDF 批量核对发行规模和 PPN"):
+        st.caption("一次选择同一发行人的多份文字版 PDF。勾选前请核对合并报表中的空白主体栏，确认币种为人民币。解析仅在本机进行。请确认表头单位、发行主体和原文，尤其是集团合并披露的子公司。")
+        issuer_pdf = st.selectbox("本次核对发行人", sorted(raw["issuer"].unique()), index=None, key="pdf_owner")
+        pdfs = st.file_uploader("选择募集说明书或定期报告",type=["pdf"],accept_multiple_files=True)
+        unit = st.selectbox("表头未标单位时使用", ["待核实","亿元","万元","元"])
+        token = (issuer_pdf,unit,tuple(f.file_id for f in pdfs),signatures)
+        if st.button("解析并比对", disabled=not issuer_pdf or not pdfs):
+            from scripts.prospectus import extract_pdf, review
+            rows_pdf = []
+            for doc in pdfs:
+                try:
+                    with st.spinner("正在解析 " + doc.name):
+                        rows_pdf.extend(extract_pdf(doc.getvalue(), doc.name, unit))
+                except Exception as exc:
+                    st.error(f"{doc.name} 无法解析，{exc}")
+            st.session_state.pdf_result = (token, review(rows_pdf, raw, issuer_pdf))
+        if st.session_state.get("pdf_result", (None,))[0] == token:
+            candidates_pdf = st.session_state.pdf_result[1]
+            if candidates_pdf.empty:
+                st.info("未找到带简称、发行规模和到期日的可读表格。扫描件请先做文字识别。")
+            else:
+                st.caption("仅支持勾选补齐已匹配债券的缺失金额、或起息日明确的新增 PPN。其他候选请导出复核，发行日与起息日分列。")
+                grid = candidates_pdf.copy()
+                grid.insert(0,"写入",False)
+                grid = grid[["写入","建议","债券简称","主体原文","发行规模(亿元)","到期日","依据","核对提示"] +
+                            [k for k in grid if k not in ["写入","建议","债券简称","主体原文","发行规模(亿元)","到期日","依据","核对提示"]]]
+                edited = st.data_editor(grid,disabled=list(grid.columns[1:]),hide_index=True,width="stretch")
+                st.download_button("导出全部解析候选",candidates_pdf.to_csv(index=False).encode("utf-8-sig"),"募集说明书候选.csv")
+                chosen_pdf = edited[edited["写入"]]
+                if st.button(f"确认写入 {len(chosen_pdf)} 条本机补录",disabled=chosen_pdf.empty):
+                    from scripts.prospectus import selected_csv
+                    try:
+                        payload = selected_csv(chosen_pdf.to_dict("records"), raw, issuer_pdf, raw.data_asof.max())
+                        save_supplement(BASE_DIR/"data",payload)
+                        del st.session_state.pdf_result
+                        st.rerun()
+                    except (OSError,ValueError,TimeoutError) as exc:
+                        st.error(str(exc))
     registry_panel = st.expander("主体库与人工复核 · 按发行人、曾用名或债券代码查询", on_change="rerun", key="registry_panel")
     if registry_panel.open:
         with registry_panel:
@@ -433,7 +471,7 @@ if is_sample:
     )
 if is_national:
     if include_ppn:
-        st.caption("PPN 非全量。以「资料-」开头的是本地索引，非交易代码，详情及依据可在数据说明查看。")
+        st.caption("PPN 非全量。部分资料只列发行日，按发行日代计并在来源标明。以「资料-」开头的是本地索引，非交易代码，详情及依据可在数据说明查看。")
     st.caption("已加载 " + " / ".join(NATIONAL[p.name] for p in national_files)
                + "。公开来源存在缺口，切换范围后请核对数据覆盖。")
 

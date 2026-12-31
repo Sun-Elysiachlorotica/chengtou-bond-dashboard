@@ -16,7 +16,7 @@ import urllib.request
 import webbrowser
 from pathlib import Path
 
-MARKER = Path(tempfile.gettempdir()) / "chengtou_bond_app_v21.port"
+MARKER = Path(tempfile.gettempdir()) / "chengtou_bond_app_v30.port"
 
 
 def resource_dir() -> Path:
@@ -58,7 +58,7 @@ def reuse_running_instance() -> bool:
 def main() -> None:
     base = resource_dir()
     if getattr(sys, "frozen", False) and sys.argv[1:2] == ["--bond-task"]:
-        allowed = {"fetch_mtn.py", "fetch_standard_bonds.py", "fetch_exchange_bonds.py",
+        allowed = {"prospectus.py", "fetch_mtn.py", "fetch_standard_bonds.py", "fetch_exchange_bonds.py",
                    "fetch_exchange_abs.py", "fetch_sse_zhejiang.py", "export_html.py"}
         if len(sys.argv) < 3 or sys.argv[2] not in allowed:
             raise SystemExit(2)
