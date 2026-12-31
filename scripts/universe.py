@@ -26,7 +26,8 @@ DB = "market.sqlite"
 REVIEWS = "issuer_reviews.csv"
 SUPPLEMENT = "supplement.csv"
 PENDING = "pending.csv"
-SCHEMA = "3.0"
+SCHEMA = "3.1.0"
+VERIFIED = SEEDS.with_name("verified_issues.csv")
 LOCAL_CONTROL = "control_local.csv"
 CONTROL = SEEDS.with_name("control.csv")
 FISCAL = SEEDS.with_name("fiscal.csv")
@@ -253,9 +254,25 @@ def inputs(directory):
 
 def signature(directory):
     # 桌面版每次解包时间不同，内置资料按内容判定。
-    assets = hashlib.sha256(SEEDS.read_bytes() + PUBLIC_RECORDS.read_bytes() + CONTROL.read_bytes()).hexdigest()
+    assets = hashlib.sha256(SEEDS.read_bytes() + PUBLIC_RECORDS.read_bytes() + CONTROL.read_bytes() + VERIFIED.read_bytes()).hexdigest()
     return repr((SCHEMA, assets,
                  [(p.name,p.stat().st_size,p.stat().st_mtime_ns) for p in inputs(directory) if p != SEEDS]))
+
+
+def apply_verified(full, checks):
+    """只处理五项身份一致的上交所空金额行。新行情和手工值优先。"""
+    keys = ["债券代码", "债券简称", "发行人", "起息日", "到期日"]
+    missing = full["发行规模(亿元)"].isin(["", "0", "0.0"])
+    scope = missing & full["数据来源"].str.startswith("上海证券交易所")
+    if not scope.any():
+        return full
+    check = checks.set_index(keys, verify_integrity=True)
+    matched = check.reindex(pd.MultiIndex.from_frame(full.loc[scope, keys]))
+    matched.index = full.index[scope]
+    add = matched[matched["结论"].eq("补金额")]
+    for field in ["发行规模(亿元)", "补录依据"]:
+        full.loc[add.index, field] = add[field]
+    return full.drop(index=matched.index[matched["结论"].eq("未发行")])
 
 
 def build_database(directory, stamp):
@@ -291,7 +308,6 @@ def build_database(directory, stamp):
                   & full["起息日"].eq("2022-04-13") & full["发行规模(亿元)"].isin(["","0","0.0"]))
     full.loc[correction, "发行规模(亿元)"] = "5"
     full.loc[correction, "补录依据"] = "https://static.sse.com.cn/bond/bridge2/disclosure/announcement/c/202407/046038_20240701_3BUR.pdf#page=65"
-    # 用户提供正式代码时，撤下同名、同主体、同起息日的临时编号。
     reported = full["来源文件"].eq(PUBLIC_RECORDS.name)
     # 有些募集说明书仅披露发行日。正式来源出现后按发行人和年度简称替换临时记录。
     names = full["债券简称"].map(norm).str.upper().str.replace(r"\((绿色|科创票据)\)$","",regex=True)
@@ -304,7 +320,7 @@ def build_database(directory, stamp):
            | full["债券简称"].str.contains("PPN", case=False)
            | full["发行方式"].str.contains("定向"))
     full["是否PPN"] = ppn.map({True:"是", False:"否"})
-    data = classify(full, directory)
+    data = apply_verified(classify(full, directory), read_csv(VERIFIED))
     issuer_fields = ["发行人","层级","功能","金融类","证据","依据","实际控制人","所属集团","统一社会信用代码",
                      "曾用名","曾为平台","转型状态","省份","城市","行政层级"]
     issuer_fields.extend(["控制链","穿透依据"])

@@ -323,6 +323,31 @@ if is_national:
                + ("仅资料与人工复核" if checked_only else "包含规则初筛，需核实产权及业务"))
     names = {"issuer":"发行人","role":"功能","financial":"金融类","controller":"实际控制人","province":"省份","city":"城市",
              "evidence":"证据","reference":"依据","aliases":"曾用名","group_name":"所属集团","uscc":"统一社会信用代码"}
+    with st.expander("自动抓取 · 上交所募集说明书、发行结果与缺失规模核查"):
+        from scripts.universe import VERIFIED
+        st.caption("按全国地方国企默认口径核查上交所缺规模记录，按到期日排序，不受当前页面筛选影响。首次全量下载可能耗时较长，文件保存在本机。")
+        st.download_button("下载内置逐券核对依据", VERIFIED.read_bytes(), "逐券核对依据.csv")
+        batch = st.selectbox("本次核查范围", [25,100,0], format_func=lambda n: f"最早到期的 {n} 条" if n else "全部待核记录")
+        cutoff = str(raw.data_asof.max())[:10]
+        if st.button("自动检索并解析公告"):
+            from scripts.fetch_disclosures import run as audit_sse
+            status = st.empty()
+            messages = []
+            def report_scan(msg):
+                messages.append(msg)
+                status.text(msg)
+            st.session_state.pop("sse_review", None)
+            try:
+                result = audit_sse(BASE_DIR/"data", BASE_DIR/"scripts"/".cache", cutoff, batch, log=report_scan)
+                st.session_state.sse_review = (signatures, result, messages)
+            except Exception as exc:
+                st.error(f"本次核查未完成，已下载的文件可复用。{exc}")
+        if st.session_state.get("sse_review", (None,))[0] == signatures:
+            _, result, messages = st.session_state.sse_review
+            st.caption("同一债券可对应多份文件。仅生成候选，复核后可按补录模板导入。发行量为零或空白不足以证明取消发行。")
+            st.text("\n".join(m for m in messages if "失败" in m))
+            st.dataframe(result,hide_index=True,width="stretch")
+            st.download_button("下载本次逐券核查表", result.to_csv(index=False).encode("utf-8-sig"), "上交所披露核查.csv")
     with st.expander("募集说明书解析 · PDF 批量核对发行规模和 PPN"):
         st.caption("一次选择同一发行人的多份文字版 PDF。勾选前请核对合并报表中的空白主体栏，确认币种为人民币。解析仅在本机进行。请确认表头单位、发行主体和原文，尤其是集团合并披露的子公司。")
         issuer_pdf = st.selectbox("本次核对发行人", sorted(raw["issuer"].unique()), index=None, key="pdf_owner")
