@@ -446,6 +446,38 @@ def fetch_szse_catalog(session: requests.Session, catalog_id: str, page_count: i
     return rows
 
 
+def szse_workbook(session, catalog_id, count):
+    import io
+    import openpyxl
+
+    fields = {"证券代码":"zqdm", "证券简称":"zqjc", "债券全称":"zqcc",
+              "发行量(亿元)":"fxlyy", "票面利率（%）":"pmll",
+              "起息日期":"qxrq", "到期日期":"dqrq"}
+    for host in SZSE_HOSTS:
+        try:
+            response = session.get(
+                f"https://{host}/api/report/ShowReport",
+                params={"SHOWTYPE":"xlsx", "CATALOGID":catalog_id, "TABKEY":"tab1"},
+                headers={"Referer":f"https://{host}/"}, timeout=(8,45))
+            response.raise_for_status()
+            book = openpyxl.load_workbook(io.BytesIO(response.content), read_only=True)
+            try:
+                book.active.reset_dimensions()  # SZSE exports may declare only A1
+                values = book.active.values
+                header = next(values)
+                positions = {key:header.index(name) for name,key in fields.items()}
+                rows = [{key:r[i] for key,i in positions.items()} for r in values]
+            finally:
+                book.close()
+            if not rows or len(rows) != count or len({r["zqdm"] for r in rows}) != count:
+                raise ValueError("整表记录数或代码不符")
+            print(f"深交所 {catalog_id} 整表校验通过 {host} {len(rows)} 条")
+            return rows
+        except Exception as exc:
+            print(f"深交所整表 {host} 不可用: {exc}")
+    return None
+
+
 def fetch_szse_all() -> list[dict]:
     session = requests.Session()
     rows: list[dict] = []
@@ -453,7 +485,11 @@ def fetch_szse_all() -> list[dict]:
         probe = szse_report(session, catalog_id)["metadata"]
         page_count = int(probe["pagecount"])
         print(f"深交所 {probe['name']}: {probe['recordcount']} 条，{page_count} 页")
-        part = fetch_szse_catalog(session, catalog_id, page_count)
+        part = szse_workbook(session, catalog_id, int(probe["recordcount"]))
+        if part is None:
+            part = fetch_szse_catalog(session, catalog_id, page_count)
+            if len(part) != int(probe["recordcount"]):
+                raise ValueError("深交所分页记录数不符")
         print(f"  完成 {len(part)} 条")
         for row in part:
             row["_MARKET"] = "SZSE"

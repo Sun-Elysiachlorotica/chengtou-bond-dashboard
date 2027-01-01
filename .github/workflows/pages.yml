@@ -51,7 +51,7 @@ jobs:
         with:
           python-version: '3.12'
       - if: steps.snapshot.outputs.cache-hit != 'true'
-        run: pip install 'pandas>=2.2,<3' requests filelock pdfplumber pypdfium2
+        run: pip install 'pandas>=2.2,<3' requests filelock pdfplumber pypdfium2 openpyxl
       - if: steps.snapshot.outputs.cache-hit != 'true'
         id: fetch
         continue-on-error: ${{ matrix.attempt < 3 }}
@@ -85,7 +85,7 @@ jobs:
         run: echo "::error::Validated market snapshot unavailable" && exit 1
       - if: steps.data.outputs.cache-matched-key
         run: |
-          pip install 'pandas>=2.2,<3' requests filelock pdfplumber pypdfium2
+          pip install 'pandas>=2.2,<3' requests filelock pdfplumber pypdfium2 openpyxl
           python scripts/export_html.py
       - run: python scripts/build_pages.py && node --check build/pages/dashboard.js
       - uses: actions/upload-pages-artifact@v3
