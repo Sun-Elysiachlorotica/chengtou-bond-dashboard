@@ -366,7 +366,7 @@ selected_ratings = analysis.multiselect("主体评级", rating_options, key="fil
 
 
 instruments.button("清除筛选",on_click=reset_filters,width="stretch",help="恢复地区、品种和分析口径，保留截止日与数据源")
-st.sidebar.caption("城投债观察 · 制作 孙海天 · sunhaitian@zju.edu.cn")
+st.sidebar.caption("sunhaitian@zju.edu.cn")
 
 scoped = apply_scope(
     raw,
@@ -831,7 +831,7 @@ if tab_maturity.open:
             st.download_button(
                 "下载到期日历 CSV",
                 data=matrix.to_csv(index=False).encode("utf-8-sig"),
-                file_name=f"城市月度到期日历_{asof:%Y%m%d}_sunhaitian.csv",
+                file_name=f"城市月度到期日历_{asof:%Y%m%d}.csv",
                 mime="text/csv",
             )
 
@@ -1363,7 +1363,7 @@ if tab_data.open:
             st.download_button(
                 "导出当前筛选结果",
                 data=export_csv,
-                file_name=f"城投债筛选结果_{asof:%Y%m%d}_sunhaitian.csv",
+                file_name=f"城投债筛选结果_{asof:%Y%m%d}.csv",
                 mime="text/csv",
                 width="stretch",
             )
@@ -1435,4 +1435,4 @@ if tab_data.open:
         )
 
 st.divider()
-st.caption("© 2026 孙海天 · sunhaitian@zju.edu.cn · 数据来源于上交所、深交所、中国货币网公开披露，仅供研究参考，不构成投资建议")
+st.caption("sunhaitian@zju.edu.cn · 数据来源于上交所、深交所、中国货币网公开披露，仅供研究参考，不构成投资建议")

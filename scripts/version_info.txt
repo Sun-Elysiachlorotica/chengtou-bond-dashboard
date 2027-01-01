@@ -12,11 +12,11 @@ VSVersionInfo(
   kids=[
     StringFileInfo([
       StringTable('080404b0', [
-        StringStruct('CompanyName', '孙海天'),
+        StringStruct('CompanyName', 'sunhaitian@zju.edu.cn'),
         StringStruct('FileDescription', '城投债观察'),
         StringStruct('FileVersion', '4.1.0.0'),
         StringStruct('InternalName', 'chengtou-bond'),
-        StringStruct('LegalCopyright', 'Copyright (C) 2026 孙海天 sunhaitian@zju.edu.cn'),
+        StringStruct('LegalCopyright', 'Copyright (C) 2026 sunhaitian@zju.edu.cn'),
         StringStruct('OriginalFilename', '城投债观察.exe'),
         StringStruct('ProductName', '城投债观察'),
         StringStruct('ProductVersion', '4.1.0.0'),

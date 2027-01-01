@@ -205,12 +205,12 @@
 
 </style>
 </head>
-<body data-wm="孙海天 sunhaitian@zju.edu.cn">
+<body data-wm="sunhaitian@zju.edu.cn">
 <svg class="wm-bg" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
   <defs>
     <pattern id="wmp" width="340" height="190" patternUnits="userSpaceOnUse" patternTransform="rotate(-24)">
       <text x="0" y="100" font-size="15" fill="#162f31" fill-opacity="0.045"
-        font-family="-apple-system,PingFang SC,Microsoft YaHei,sans-serif">孙海天 sunhaitian@zju.edu.cn</text>
+        font-family="-apple-system,PingFang SC,Microsoft YaHei,sans-serif">sunhaitian@zju.edu.cn</text>
     </pattern>
   </defs>
   <rect width="100%" height="100%" fill="url(#wmp)"/>
@@ -236,7 +236,7 @@
     <label class="chk"><input type="checkbox" id="f-ppn"> 含 PPN</label>
     <span class="muted" id="scope"></span>
     <button class="btn-update" id="btnUpdate" onclick="openUpdatePanel()"><span id="btnUpdateText">一键更新</span></button>
-    <div class="muted">孙海天 · ZJU<br>sunhaitian@zju.edu.cn</div>
+    <div class="muted">sunhaitian@zju.edu.cn</div>
   </div>
 </aside>
 <main><div class="wrap">
@@ -350,7 +350,7 @@
     </ul>
   </details>
 </div>
-<footer class="credit">© 2026 孙海天 · sunhaitian@zju.edu.cn · 数据来源于上交所、深交所、中国货币网公开披露，仅供研究参考，不构成投资建议</footer></main>
+<footer class="credit">sunhaitian@zju.edu.cn · 数据来源于上交所、深交所、中国货币网公开披露，仅供研究参考，不构成投资建议</footer></main>
 
 <div class="overlay" id="updOverlay" role="dialog" aria-modal="true" aria-label="更新数据">
   <div class="panel">
@@ -430,7 +430,7 @@ const D = {"asof":20261230,"fiscal":[{"省份":"广东省","年度":2025,"一般
 const ASOF = D.asof;
 const AY = Math.floor(ASOF / 10000), AM = Math.floor(ASOF / 100) % 100;
 const YTD_START = AY * 10000 + 101;
-const STAMP = `${ASOF}_sunhaitian`;
+const STAMP = `${ASOF}`;
 
 const $ = s => document.querySelector(s);
 const fmt = (v, d = 1) => (v == null || isNaN(v)) ? '—' : Number(v).toLocaleString('zh-CN', {minimumFractionDigits: d, maximumFractionDigits: d});
