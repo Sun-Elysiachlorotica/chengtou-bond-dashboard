@@ -116,6 +116,7 @@ def build_payload(df: pd.DataFrame) -> dict:
     finance = df["金融类"].eq("是").astype(int).tolist()
     checked = df["证据"].isin(["公开资料","人工复核"]).astype(int).tolist()
     ppn = df["是否PPN"].eq("是").astype(int).tolist()
+    proofs, _, proof_row = pack(df["金额依据"].tolist())
     rows = []
     for i in range(len(df)):
         amount = None if pd.isna(amounts.iat[i]) else float(amounts.iat[i])
@@ -124,7 +125,7 @@ def build_payload(df: pd.DataFrame) -> dict:
             bond_codes[i], bond_names[i], issuer_row[i], prov_idx[prov_values[i]], city_idx_list[i],
             districts[i], level_row[i], type_row[i], amount, coupon,
             vdate[i], mdate[i], put[i], private_flag[i], ppn[i],
-            rating_row[i], src_row[i], st_row[i], repay[i], method_row[i], tiers[i], finance[i], checked[i],
+            rating_row[i], src_row[i], st_row[i], repay[i], method_row[i], tiers[i], finance[i], checked[i], proof_row[i],
         ])
 
     asof_dt = pd.to_datetime(df["数据截止日"], errors="coerce").max()
@@ -133,6 +134,8 @@ def build_payload(df: pd.DataFrame) -> dict:
     return {
         "asof": asof,
         "fiscal": fiscal_data().to_dict("records"),
+        "proofs": proofs,
+        "links": {str(i):v for i,v in enumerate(df["补录依据"]) if v},
         "chains": {name:[chain, source] for name, chain, source in
                    df[["发行人","控制链","穿透依据"]].drop_duplicates().values if chain},
         "oldest": min((day for day in to_int_date(df["数据截止日"]) if day), default=asof),

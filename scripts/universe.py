@@ -26,7 +26,7 @@ DB = "market.sqlite"
 REVIEWS = "issuer_reviews.csv"
 SUPPLEMENT = "supplement.csv"
 PENDING = "pending.csv"
-SCHEMA = "3.1.0"
+SCHEMA = "4.0"
 VERIFIED = SEEDS.with_name("verified_issues.csv")
 LOCAL_CONTROL = "control_local.csv"
 CONTROL = SEEDS.with_name("control.csv")
@@ -82,10 +82,12 @@ def save_supplement(directory, payload):
 def control_index(edges, seeds):
     """仅沿披露的控制关系穿透。少数股权须另有控制依据，集团名称不产生控制关系。"""
     parents = {}
+    via = {}
     for edge in edges.to_dict("records"):
         name, owner = norm(edge["主体"]), edge["控制方"].strip()
         if not name or not owner or not edge["依据"].strip() or name in parents:
             raise ValueError(f"控制关系缺失或重复，请复核 {name}")
+        via[name] = edge.get("披露中间层", "")
         parents[name] = (owner, edge["披露持股(%)"], edge["依据"])
     for row in seeds.to_dict("records"):
         if row["实际控制人"]:
@@ -100,6 +102,8 @@ def control_index(edges, seeds):
                 raise ValueError(f"控制链循环，请复核 {start}")
             seen.add(key)
             current, share, source = parents[key]
+            if via.get(key):
+                steps.append(via[key])
             steps.append(current + (f"〔{share}〕" if share else ""))
             sources.append(source)
         if not re.search(r".+(国资委|人民政府|管委会|财政局|财政厅|国有资产监督管理委员会|国有资产管理局)$", current) or current.startswith(("国务院","中央")):
@@ -321,6 +325,13 @@ def build_database(directory, stamp):
            | full["发行方式"].str.contains("定向"))
     full["是否PPN"] = ppn.map({True:"是", False:"否"})
     data = apply_verified(classify(full, directory), read_csv(VERIFIED))
+    data["金额依据"] = "市场快照"
+    data.loc[data["来源文件"].eq(SUPPLEMENT), "金额依据"] = "人工补录"
+    data.loc[data["来源文件"].eq(PUBLIC_RECORDS.name), "金额依据"] = "披露文件"
+    data.loc[data["补录依据"].ne("") & ~data["来源文件"].isin([SUPPLEMENT, PUBLIC_RECORDS.name]), "金额依据"] = "逐券核对"
+    data.loc[~pd.to_numeric(data["发行规模(亿元)"], errors="coerce").gt(0), "金额依据"] = "金额待核"
+    data["产权依据"] = data["证据"].replace({"公开资料":"主体资料"})
+    data.loc[data["控制链"].ne("") & data["证据"].eq("公开资料"), "产权依据"] = "已披露实控人"
     issuer_fields = ["发行人","层级","功能","金融类","证据","依据","实际控制人","所属集团","统一社会信用代码",
                      "曾用名","曾为平台","转型状态","省份","城市","行政层级"]
     issuer_fields.extend(["控制链","穿透依据"])

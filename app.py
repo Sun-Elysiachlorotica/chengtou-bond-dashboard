@@ -351,6 +351,20 @@ if is_national:
     with st.expander("募集说明书解析 · PDF 批量核对发行规模和 PPN"):
         st.caption("一次选择同一发行人的多份文字版 PDF。勾选前请核对合并报表中的空白主体栏，确认币种为人民币。解析仅在本机进行。请确认表头单位、发行主体和原文，尤其是集团合并披露的子公司。")
         issuer_pdf = st.selectbox("本次核对发行人", sorted(raw["issuer"].unique()), index=None, key="pdf_owner")
+        st.caption("按所选发行人检索快照当年的上交所与巨潮资讯募集说明书，每来源最多 3 份。结果含历史券及子公司线索，核实单位和主体后再补录。")
+        if st.button("在线检索 PPN 和实控人", disabled=not issuer_pdf):
+            from scripts.public_research import run as research
+            st.session_state.pop("public_hits", None)
+            try:
+                with st.spinner("正在核对公开募集说明书"):
+                    output = research(issuer_pdf, raw.data_asof.max().date(), 3, BASE_DIR/"scripts"/".cache", st.warning)
+                    st.session_state.public_hits = (issuer_pdf, read_csv(output))
+            except Exception as exc:
+                st.warning(str(exc))
+        if issuer_pdf and st.session_state.get("public_hits", (None,))[0] == issuer_pdf:
+            hits = st.session_state.public_hits[1]
+            st.dataframe(hits, hide_index=True, width="stretch")
+            st.download_button("下载公开披露线索",hits.to_csv(index=False).encode("utf-8-sig"),"公开披露线索.csv")
         pdfs = st.file_uploader("选择募集说明书或定期报告",type=["pdf"],accept_multiple_files=True)
         unit = st.selectbox("表头未标单位时使用", ["待核实","亿元","万元","元"])
         token = (issuer_pdf,unit,tuple(f.file_id for f in pdfs),signatures)
@@ -535,6 +549,16 @@ st.caption(f"存续 {len(live):,} 只，涉及 {live.issuer.nunique():,} 家主�
            "余额按发行规模估算，假设到期一次还本。缺失金额只计入只数。")
 
 if is_national:
+    with st.expander("数据可信度 · 存续券金额来源、股权穿透与逐券依据"):
+        st.caption("金额和产权分别核对。市场快照只说明来源，不能证明当前未偿余额。控制链可省略未披露的中间层，不能据此推断直接持股或政府担保。")
+        quality = live[["issuer","bond_name","bond_code","issue_amount","金额依据","产权依据","控制链","穿透依据","reference","data_source","supplement_source"]].copy()
+        quality.columns=["发行人","债券简称","债券代码","发行规模(亿元)","金额依据","产权依据","控制链","穿透依据","主体资料","数据来源","逐券依据"]
+        st.dataframe(pd.crosstab(quality["金额依据"],quality["产权依据"]),width="stretch")
+        query_quality=st.text_input("查找发行人、债券或控制方")
+        if query_quality:
+            quality=quality[quality[["发行人","债券简称","债券代码","控制链"]].apply(lambda col:col.str.contains(query_quality,regex=False,na=False)).any(axis=1)]
+        st.dataframe(quality.head(300),hide_index=True,width="stretch")
+        st.download_button("导出匹配的全部逐券依据",quality.to_csv(index=False).encode("utf-8-sig"),"数据可信度.csv")
     with st.expander("省级财政压力 · 存量、到期与年度净融资", expanded=True):
         if scope == "全部已采集主体":
             st.info("含央企及民企，暂停计算。请选择地方国企或城投范围。")

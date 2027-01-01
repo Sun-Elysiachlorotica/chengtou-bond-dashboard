@@ -55,7 +55,7 @@ def _skip_tests(name: str) -> bool:
 hiddenimports = collect_submodules("streamlit", filter=_skip_tests)
 hiddenimports += collect_submodules("pyarrow", filter=_skip_tests)
 hiddenimports += [
-    "scripts.fetch_disclosures", "scripts.prospectus", "pdfplumber", "pypdfium2", "pypdfium2_raw",
+    "scripts.fetch_disclosures", "scripts.public_research", "scripts.prospectus", "pdfplumber", "pypdfium2", "pypdfium2_raw",
     "bond_core", "scripts.sources", "scripts.update_all", "scripts.universe", "sqlite3", "filelock", "requests",
     "plotly.express",
     "plotly.graph_objects",
