@@ -1,11 +1,16 @@
 name: Bond dashboard
 on:
+  workflow_run:
+    workflows: ['Public disclosures']
+    types: [completed]
+    branches: [main]
   push:
     branches: [main]
     paths:
       - '.github/workflows/pages.yml'
       - 'scripts/build_pages.py'
       - 'scripts/share.js'
+      - 'data/disclosures.json'
       - '城投债看板.html'
   schedule:
     - cron: '27 13 * * *'
@@ -22,6 +27,7 @@ permissions:
   contents: read
 jobs:
   build:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 150
     env:

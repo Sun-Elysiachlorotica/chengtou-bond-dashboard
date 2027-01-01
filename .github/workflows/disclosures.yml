@@ -1,0 +1,41 @@
+name: Public disclosures
+on:
+  schedule:
+    - cron: '17 22 * * *'
+  workflow_dispatch:
+    inputs:
+      limit:
+        description: Maximum PDFs to process
+        default: '36'
+        required: true
+permissions:
+  contents: write
+concurrency:
+  group: public-disclosures
+  cancel-in-progress: false
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    env:
+      TZ: Asia/Shanghai
+      LIMIT: ${{ inputs.limit || '36' }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install 'pandas>=2.2,<3' requests filelock pdfplumber pypdfium2
+      - run: python -m unittest discover -s tests -p test_public_financing.py
+      - run: python scripts/disclosures.py --limit "$LIMIT"
+      - run: python scripts/build_pages.py && node --check build/pages/dashboard.js
+      - name: Publish parsed records only
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- data/disclosures.json
+          git diff --cached --quiet && exit 0
+          git commit -m "Refresh public issuer disclosures"
+          git push origin HEAD:main

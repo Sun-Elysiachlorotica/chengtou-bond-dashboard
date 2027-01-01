@@ -20,6 +20,13 @@ for (const [key, id] of Object.entries(flags)) {
   if (params.has(key)) S[key] = $(id).checked = params.get(key) === '1';
 }
 S.kw = $('#f-kw').value = (params.get('kw') || '').slice(0, 200);
+if(params.get('tab')==='p7'){
+  publicMode=params.get('mode')==='totals'?'totals':'items';
+  queryBox.value=(params.get('search')||'').slice(0,200);
+  historyBox.checked=params.get('history')==='1';
+  switchPublic(publicMode);
+  publicKind.value=params.get('kind')||'';
+}
 renderAll();
 const active = Array.from(document.querySelectorAll('#tabs button')).find(b=>b.dataset.p===params.get('tab'));
 if (active) active.click();
@@ -32,6 +39,12 @@ shareButton.onclick = async () => {
   if (S.prov) q.set('prov', S.prov);
   if (S.city !== '') q.set('city', D.city[Number(S.city)]);
   if (tab === 'p4' && S.kw) q.set('kw', S.kw);
+  if(tab==='p7'){
+    q.set('mode',publicMode);
+    if(queryBox.value) q.set('search',queryBox.value);
+    if(historyBox.checked) q.set('history','1');
+    if(publicKind.value) q.set('kind',publicKind.value);
+  }
   const url = location.href.split('#')[0] + '#' + q;
   history.replaceState(null, '', url);
   try {

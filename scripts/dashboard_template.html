@@ -203,6 +203,17 @@
     .panel-ft{flex-wrap:wrap}
   }
 
+body:has(#p7.on) :is(#kpis,#horizon,#warning,#scope){display:none}
+#p7 .scroll{max-height:56vh}
+#p7 td{max-width:230px;white-space:normal;min-width:92px;overflow-wrap:anywhere}
+#p7 td:first-child{min-width:175px;font-weight:600}
+#p7 td:nth-child(2){white-space:nowrap}
+#p7 a{color:#007468}
+#p7 input[type=search],#public-kind{width:auto;max-width:100%;border:1px solid #cddeda;border-radius:8px;padding:9px;background:white;color:#234}
+#public-kind{max-width:min(250px,100%)}
+#p7 .bar{justify-content:flex-start}
+#dl-public{margin-left:auto}
+@media(max-width:760px){.tabs{grid-template-columns:repeat(2,1fr)}}
 </style>
 </head>
 <body data-wm="sunhaitian@zju.edu.cn">
@@ -245,6 +256,7 @@
   <div class="horizon" id="horizon"></div>
   <nav class="tabs" id="tabs">
   <button class="on" data-p="p1">市场总览</button>
+  <button data-p="p7">非标与有息债务</button>
   <button data-p="p2">城市全景</button>
   <button data-p="p3">到期日历</button>
   <button data-p="p4">债券明细</button>
@@ -259,6 +271,29 @@
     </div>
 
   </section>
+<section class="page" id="p7">
+  <div class="bar">
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn" id="show-items">非标融资明细</button>
+      <button class="btn" id="show-totals">有息债务总额</button>
+    </div>
+    <button class="btn" id="dl-public">导出筛选结果</button>
+  </div>
+  <div class="card">
+    <h3 id="public-count"></h3>
+    <div class="bar">
+      <input id="public-query" type="search" placeholder="发行人、借款人或资金方" aria-label="检索公开披露" style="min-width:min(245px,100%)">
+      <select id="public-kind" aria-label="融资类型或报表范围"></select>
+      <label class="chk"><input id="public-history" type="checkbox"> 包含历史披露</label>
+    </div>
+    <p id="public-note" class="muted" style="line-height:1.7"></p>
+    <div class="scroll"><table id="public-table"><thead></thead><tbody></tbody></table></div>
+    <div class="pager">
+      <button class="btn" id="pub-prev">上一页</button><span class="muted" id="pub-info"></span><button class="btn" id="pub-next">下一页</button>
+    </div>
+    <div class="muted" style="line-height:1.7">上交所公开文件 · 自动提取，点击页码核对。按披露发行人的地区和主体范围筛选，债券品种、私募与到期选项不适用。空白表示未识别。集团与子公司可能重叠，请勿跨行直接求和。</div>
+  </div>
+</section>
   <section class="page" id="p5">
     <div class="card"><h3>口径对比 · 点击切换范围</h3>
       <div id="tiers"></div><div class="muted" id="boundary"></div>
@@ -681,6 +716,7 @@ function renderPressure(list){
   display();
 }
 function renderAll(){
+  if ($('#p7').classList.contains('on')) renderPublic();
   renderTiers();
   const list = rows();
   const m = metrics(list);
@@ -720,6 +756,7 @@ $('#reset').onclick=()=>{
   $('#f-basis').value='m'; $('#f-priv').checked=true;
   for (const id of ['#f-fin','#f-check','#f-ppn']) $(id).checked=false;
   $('#chain-query').value=''; $('#f-kw').value='';
+  queryBox.value='';historyBox.checked=false;publicKind.value='';
   changeTier(4);
 };
 function changeTier(tier){
@@ -754,6 +791,8 @@ document.querySelectorAll('#tabs button').forEach(btn => btn.addEventListener('c
   document.querySelectorAll('.page').forEach(p => p.classList.remove('on'));
   btn.classList.add('on');
   $('#' + btn.dataset.p).classList.add('on');
+  if(btn.dataset.p==='p7') switchPublic(publicMode);
+  $('#asof').textContent=btn.dataset.p==='p7' ? publicDocs.reduce((day,d)=>d.published>day?d.published:day,'')+'（最新披露）' : dstr(ASOF);
   if (btn.dataset.p === 'p1'){ renderMonthChart(rows()); renderProvChart(rows()); chartMonth.resize(); }
   if (btn.dataset.p === 'p2') renderCityTable(rows());
   if (btn.dataset.p === 'p3') calCache = renderCalendar(rows());
@@ -791,6 +830,95 @@ $('#dl-bonds').addEventListener('click', () => {
     list.map(r => [r[0], r[1], D.issuer[r[2]], D.prov[r[3]], D.city[r[4]], r[5], D.level[r[6]], D.type[r[7]],
       D.method[r[19]] || '', r[8] || '', r[9] ?? '', dstr(r[10]), dstr(repay(r)), isOut(r) ? '存续' : '已到期']));
 });
+
+const publicDocs = D.disclosures || [];
+let publicMode='items', publicPage=1, publicRows=[], publicHeaders=[];
+const publicKind=$('#public-kind');
+const queryBox=$('#public-query');
+const historyBox=$('#public-history');
+const displayAmount = x=>x.value == null ? '待核' : Number(x.value).toLocaleString('zh-CN',{maximumFractionDigits:8});
+function switchPublic(mode){
+  publicMode=mode;
+  const detail=mode==='items';
+  for(const [id,on] of [['#show-items',detail],['#show-totals',!detail]]){
+    $(id).style.background=on?'#07554f':'white';
+    $(id).style.color=on?'white':'#07554f';
+    $(id).setAttribute('aria-pressed',String(on));
+  }
+  const oldKind=publicKind.value;
+  const kinds=new Set(publicDocs.flatMap(d=>d[mode].map(x=>detail?x.kind:x.scope)));
+  publicKind.innerHTML='<option value="">'+(detail?'全部融资类型':'全部报表范围')+'</option>'+
+    [...kinds].sort((a,b)=>a.localeCompare(b,'zh')).map(k=>'<option>'+esc(k)+'</option>').join('');
+  if(kinds.has(oldKind)) publicKind.value=oldKind;
+  renderPublic();
+}
+function renderPublic(){
+  publicPage=1;
+  const detail=publicMode==='items';
+  const allowed=new Map();
+  for(const r of D.b){
+    if(S.tier!==5 && !(r[20]>0 && r[20]<=S.tier)) continue;
+    if((!S.finance && r[21]) || (S.checked && !r[22])) continue;
+    if((S.prov && D.prov[r[3]]!==S.prov) || (S.city!=='' && String(r[4])!==S.city)) continue;
+    allowed.set(D.issuer[r[2]], [D.prov[r[3]],D.city[r[4]]]);
+  }
+  const needle=queryBox.value.trim().toLowerCase();
+  publicHeaders=['披露发行人','省份','城市','披露日','报告期末',...(detail?
+    ['融资类型','融资主体','资金方 / 产品','原表数值','口径','折合亿元','成本原文','偿付日原文']:
+    ['报表范围','有息债务（亿元）']),'文件','原文'];
+  const choices=[];
+  for(const d of publicDocs){
+    if(!allowed.has(d.issuer)) continue;
+    for(const x of d[publicMode]) choices.push({d,x});
+  }
+  choices.sort((a,b)=>(detail?'':b.x.period.localeCompare(a.x.period)) ||
+    (detail?0:Number(b.x.scope==='合并')-Number(a.x.scope==='合并')) || b.d.published.localeCompare(a.d.published) || b.d.url.localeCompare(a.d.url));
+  const selected=new Map();
+  const issuers=new Set();
+  publicRows=[];
+  for(const {d,x} of choices){
+    const id=detail?d.url:[d.url,x.period,x.scope,x.value].join('|');
+    if(!historyBox.checked){
+      if(selected.has(d.issuer) && (selected.get(d.issuer)!==id || !detail)) continue;
+      selected.set(d.issuer,id);
+    }
+    if(publicKind.value && publicKind.value!==(detail?x.kind:x.scope)) continue;
+    const cells=[d.issuer,...allowed.get(d.issuer),d.published,x.period,...(detail?
+      [x.kind,x.borrower,x.lender,x.raw+(x.unit||'（单位待核）'),x.metric,displayAmount(x),x.cost,x.due]:
+      [x.scope,displayAmount(x)]),d.title,d.url+'#page='+x.page];
+    if(needle && !cells.slice(0,-1).join(' ').toLowerCase().includes(needle)) continue;
+    issuers.add(d.issuer);
+    publicRows.push(cells);
+  }
+  $('#public-count').textContent=issuers.size+' 家发行人 · '+publicRows.length+' 条'+(detail?'明细':'总额披露');
+  $('#public-note').textContent=(detail?
+    '默认每家取最近一份含明细的文件。融资金额与期末余额分别标注，均不代表当前未偿本金。续表、合并单元格及单位可能误读。':
+    '默认每家取最近报告期的一条披露。同日有多个口径时请展开历史核对。仅统计原文明确列出的总额，不从会计科目推算。')+
+    ' 历史模式含重复披露。';
+  const cols=[...publicHeaders.keys()];
+  cols.splice(1,0,cols.pop());
+  $('#public-table thead').innerHTML='<tr>'+cols.slice(0,-1).map(i=>'<th>'+publicHeaders[i]+'</th>').join('')+'</tr>';
+  paintPublic();
+}
+function paintPublic(){
+  const pages=Math.max(1,Math.ceil(publicRows.length/30));
+  $('#public-table tbody').innerHTML=publicRows.slice((publicPage-1)*30,publicPage*30).map(row=>{
+    const link=row.at(-1);
+    const src='<a target="_blank" rel="noopener noreferrer" title="'+esc(row.at(-2))+'" href="'+esc(link)+'">第 '+esc(link.split('#page=')[1])+' 页 ↗</a>';
+    return '<tr><td>'+esc(row[0])+'</td><td>'+src+'</td>'+row.slice(1,-2).map(v=>'<td>'+esc(v||'—')+'</td>').join('')+'</tr>';
+  }).join('') || '<tr><td colspan="15">未找到匹配的披露，请调整条件。缺少披露不代表无债务。</td></tr>';
+  $('#pub-info').textContent=publicPage+' / '+pages;
+  $('#pub-prev').disabled=publicPage===1;
+  $('#pub-next').disabled=publicPage===pages;
+  $('#dl-public').disabled=!publicRows.length;
+  $('#public-table').parentElement.scrollTop=0;
+}
+$('#show-items').onclick=()=>switchPublic('items');
+$('#show-totals').onclick=()=>switchPublic('totals');
+$('#pub-prev').onclick=()=>{publicPage--;paintPublic()};
+$('#pub-next').onclick=()=>{publicPage++;paintPublic()};
+queryBox.oninput=publicKind.onchange=historyBox.onchange=renderPublic;
+$('#dl-public').onclick=()=>downloadCSV(publicMode+'.csv',publicHeaders,publicRows.map(row=>row.map(v=>/^[=+@-]/.test(v)?"'"+v:v)));
 
 /* --- 启动 --- */
 $('#asof').textContent = dstr(ASOF);

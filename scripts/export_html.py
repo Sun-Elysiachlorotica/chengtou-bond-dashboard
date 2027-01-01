@@ -161,6 +161,9 @@ def main() -> None:
 
     df = load()
     payload = build_payload(df)
+    store = SCRIPT_DIR.parent / "data/disclosures.json"
+    if store.exists():
+        payload["disclosures"] = list(json.loads(store.read_text("utf8"))["documents"].values())
     data_json = json.dumps(payload, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
 
     html = TEMPLATE.read_text(encoding="utf-8")

@@ -437,12 +437,19 @@ def fetch_szse_all() -> list[dict]:
     session = requests.Session()
     rows: list[dict] = []
     for catalog_id, method in SZSE_CATALOGS:
-        probe = session.get(
-            SZSE_URL,
-            params={"SHOWTYPE": "JSON", "CATALOGID": catalog_id, "TABKEY": "tab1", "PAGENO": "1", "PAGESIZE": "15"},
-            headers=SZSE_HEADERS,
-            timeout=30,
-        ).json()[0]["metadata"]
+        for attempt in range(3):
+            try:
+                probe = session.get(
+                    SZSE_URL,
+                    params={"SHOWTYPE": "JSON", "CATALOGID": catalog_id, "TABKEY": "tab1", "PAGENO": "1", "PAGESIZE": "15"},
+                    headers=SZSE_HEADERS,
+                    timeout=30,
+                ).json()[0]["metadata"]
+                break
+            except (requests.RequestException, ValueError, IndexError, KeyError):
+                if attempt == 2:
+                    raise
+                time.sleep(3 * (attempt + 1))
         page_count = int(probe["pagecount"])
         print(f"深交所 {probe['name']}: {probe['recordcount']} 条，{page_count} 页")
         part = fetch_szse_catalog(session, catalog_id, page_count)
