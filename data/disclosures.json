@@ -1,5 +1,20 @@
 {
  "documents": {
+  "0054d2f97c7037c0d4eaea16": {
+   "issuer": "安徽省宁国建设投资集团有限公司",
+   "items": [],
+   "published": "2026-04-30",
+   "title": "安徽省宁国建设投资集团有限公司公司债券年度报告（2025年）",
+   "totals": [
+    {
+     "page": 23,
+     "period": "2025-12-31",
+     "scope": "合并",
+     "value": 151.71
+    }
+   ],
+   "url": "https://static.sse.com.cn/disclosure/bond/announcement/corporate/c/new/2026-04-30/184699_20260430_8X1S.pdf"
+  },
   "0055ce1106d242a7ea7f7d01": {
    "issuer": "萍乡市城市建设投资集团有限公司",
    "items": [],
@@ -29,6 +44,21 @@
     }
    ],
    "url": "https://static.sse.com.cn/disclosure/bond/announcement/corporate/c/new/2026-04-30/184135_20260430_CRE9.pdf"
+  },
+  "008b6e1965361a20f5df168f": {
+   "issuer": "安吉县交通投资发展集团有限公司",
+   "items": [],
+   "published": "2026-04-30",
+   "title": "安吉县交通投资发展集团有限公司公司债券年度报告（2025年）",
+   "totals": [
+    {
+     "page": 34,
+     "period": "2025-12-31",
+     "scope": "合并",
+     "value": 124.68
+    }
+   ],
+   "url": "https://static.sse.com.cn/disclosure/bond/announcement/corporate/c/new/2026-04-30/271121_20260430_DYUA.pdf"
   },
   "00c726aa5f3fb427a55647d4": {
    "issuer": "进贤城市建设投资发展集团有限公司",
@@ -6363,6 +6393,21 @@
    ],
    "url": "https://static.sse.com.cn/disclosure/bond/announcement/company/c/new/2026-08-31/242420_20260831_1GSC.pdf"
   },
+  "6265b8cf690ef76ceacbf788": {
+   "issuer": "浙江省国有资本运营有限公司",
+   "items": [],
+   "published": "2026-12-31",
+   "title": "浙江省国有资本运营有限公司2027年面向专业投资者公开发行绿色公司债券（第一期）募集说明书",
+   "totals": [
+    {
+     "page": 3,
+     "period": "2025-12-31",
+     "scope": "原文未明示合并",
+     "value": 1041.28
+    }
+   ],
+   "url": "https://static.sse.com.cn/disclosure/bond/announcement/company/c/new/2026-12-31/246690_20261231_TDA2.pdf"
+  },
   "644bf3ed0c0630fca5aa46e2": {
    "issuer": "陕西省西咸新区空港新城开发建设集团有限公司",
    "items": [],
@@ -8080,6 +8125,64 @@
     }
    ],
    "url": "https://static.sse.com.cn/disclosure/bond/announcement/corporate/c/new/2026-04-30/184136_20260430_CSET.pdf"
+  },
+  "8af1495079fe4732c3e892a3": {
+   "issuer": "湖州市城市投资发展集团有限公司",
+   "items": [
+    {
+     "borrower": "湖州市水务集团有限公司",
+     "cost": "5.15%",
+     "due": "2027/12/11",
+     "kind": "融资租赁",
+     "lender": "华夏金融租赁有限公司",
+     "metric": "余额",
+     "page": 182,
+     "period": "2026-06-30",
+     "raw": "0.67",
+     "row": 1,
+     "unit": "亿元",
+     "value": 0.67
+    },
+    {
+     "borrower": "",
+     "cost": "4.20%",
+     "due": "2029/1/3",
+     "kind": "融资租赁",
+     "lender": "华夏金融租赁有限公司",
+     "metric": "余额",
+     "page": 182,
+     "period": "2026-06-30",
+     "raw": "1.50",
+     "row": 2,
+     "unit": "亿元",
+     "value": 1.5
+    },
+    {
+     "borrower": "",
+     "cost": "4.20%",
+     "due": "2028/8/3",
+     "kind": "融资租赁",
+     "lender": "兴业金融租赁有限责任公司",
+     "metric": "余额",
+     "page": 182,
+     "period": "2026-06-30",
+     "raw": "2.25",
+     "row": 3,
+     "unit": "亿元",
+     "value": 2.25
+    }
+   ],
+   "published": "2026-12-31",
+   "title": "湖州市城市投资发展集团有限公司2027年面向专业投资者公开发行公司债券（第一期）募集说明书",
+   "totals": [
+    {
+     "page": 181,
+     "period": "2026-06-30",
+     "scope": "原文未明示合并",
+     "value": 934.8
+    }
+   ],
+   "url": "https://static.sse.com.cn/disclosure/bond/announcement/company/c/new/2026-12-31/246646_20261231_5RXZ.pdf"
   },
   "8c214a6e8c1c0e70d405494d": {
    "issuer": "桐乡市国有资本投资运营有限公司",
@@ -21813,6 +21916,64 @@
    ],
    "url": "https://static.sse.com.cn/disclosure/bond/announcement/company/c/new/2026-06-23/245517_20260623_873Z.pdf"
   },
+  "f1d6b294eaa0560e900c714e": {
+   "issuer": "湖州市城市投资发展集团有限公司",
+   "items": [
+    {
+     "borrower": "湖州市水务集团有限公司",
+     "cost": "5.15%",
+     "due": "2027/12/11",
+     "kind": "融资租赁",
+     "lender": "华夏金融租赁有限公司",
+     "metric": "余额",
+     "page": 182,
+     "period": "2026-06-30",
+     "raw": "0.67",
+     "row": 1,
+     "unit": "亿元",
+     "value": 0.67
+    },
+    {
+     "borrower": "",
+     "cost": "4.20%",
+     "due": "2029/1/3",
+     "kind": "融资租赁",
+     "lender": "华夏金融租赁有限公司",
+     "metric": "余额",
+     "page": 182,
+     "period": "2026-06-30",
+     "raw": "1.50",
+     "row": 2,
+     "unit": "亿元",
+     "value": 1.5
+    },
+    {
+     "borrower": "",
+     "cost": "4.20%",
+     "due": "2028/8/3",
+     "kind": "融资租赁",
+     "lender": "兴业金融租赁有限责任公司",
+     "metric": "余额",
+     "page": 182,
+     "period": "2026-06-30",
+     "raw": "2.25",
+     "row": 3,
+     "unit": "亿元",
+     "value": 2.25
+    }
+   ],
+   "published": "2026-12-31",
+   "title": "湖州市城市投资发展集团有限公司2027年面向专业投资者公开发行公司债券（第一期）募集说明书",
+   "totals": [
+    {
+     "page": 181,
+     "period": "2026-06-30",
+     "scope": "原文未明示合并",
+     "value": 934.8
+    }
+   ],
+   "url": "https://static.sse.com.cn/disclosure/bond/announcement/company/c/new/2026-12-31/246647_20261231_IJGL.pdf"
+  },
   "f2240bc74df4c0d44cc98fd6": {
    "issuer": "靖江港口集团有限公司",
    "items": [],
@@ -22490,8 +22651,10 @@
   }
  },
  "done": {
+  "0054d2f97c7037c0d4eaea16": true,
   "0055ce1106d242a7ea7f7d01": true,
   "0073639d7164d56aa802e2ad": true,
+  "008b6e1965361a20f5df168f": true,
   "00c726aa5f3fb427a55647d4": true,
   "013c296daf925523afbef0a4": true,
   "017ebb1711d1e2f095136550": true,
@@ -22528,6 +22691,7 @@
   "0c12401eaf93f37e0ab9b40e": true,
   "0caf30591e30002a56cf2ac5": true,
   "0cb4446e665e4ab6790014ee": true,
+  "0d1250a9c4be42c4c5991666": true,
   "0e3ab1cd5b6fcf238e5c1e87": true,
   "0e3bd4609a26416423a9437d": true,
   "0e694436ed638f95786c2e8f": true,
@@ -22802,6 +22966,7 @@
   "61aae9c49c1db492b442ae7e": true,
   "61b0e4355daf3f7cd268e37a": true,
   "61dde090701ee7ec319c5aad": true,
+  "6265b8cf690ef76ceacbf788": true,
   "644bf3ed0c0630fca5aa46e2": true,
   "6451aa6ca83c7a4a2acbc124": true,
   "646831a50a6ce37b124950be": true,
@@ -22938,6 +23103,7 @@
   "8a7589be5fca8fc0b203172c": true,
   "8a8d18845737b85be90e0ba1": true,
   "8aba1639a095f9c9d422d625": true,
+  "8af1495079fe4732c3e892a3": true,
   "8b89f68e574dfb6199a5e83c": true,
   "8c214a6e8c1c0e70d405494d": true,
   "8c245b4e3503c61305579725": true,
@@ -23318,6 +23484,7 @@
   "f10a34979bf3081d11014eba": true,
   "f16f49b8c8571f3d488f9ea8": true,
   "f1d0652a4c954c758e51cfb1": true,
+  "f1d6b294eaa0560e900c714e": true,
   "f2240bc74df4c0d44cc98fd6": true,
   "f296bbd5a25fd969d8bd314e": true,
   "f29f6a32a47230c73e92192d": true,
@@ -23374,18 +23541,6 @@
   "ffe96f244fd7cb62f85b82e7": true
  },
  "queue": {
-  "0054d2f97c7037c0d4eaea16": {
-   "issuer": "安徽省宁国建设投资集团有限公司",
-   "published": "2026-04-30",
-   "title": "安徽省宁国建设投资集团有限公司公司债券年度报告（2025年）",
-   "url": "https://static.sse.com.cn/disclosure/bond/announcement/corporate/c/new/2026-04-30/184699_20260430_8X1S.pdf"
-  },
-  "008b6e1965361a20f5df168f": {
-   "issuer": "安吉县交通投资发展集团有限公司",
-   "published": "2026-04-30",
-   "title": "安吉县交通投资发展集团有限公司公司债券年度报告（2025年）",
-   "url": "https://static.sse.com.cn/disclosure/bond/announcement/corporate/c/new/2026-04-30/271121_20260430_DYUA.pdf"
-  },
   "011a086d3033961360042c73": {
    "issuer": "嵊州市交通投资发展集团有限公司",
    "published": "2026-04-30",
@@ -23410,6 +23565,12 @@
    "title": "桐庐投资建设发展集团有限公司2025年公司债券年度报告",
    "url": "https://static.sse.com.cn/disclosure/bond/announcement/corporate/c/new/2026-04-30/184666_20260430_2X2L.pdf"
   },
+  "035a2be9092e093d17515353": {
+   "issuer": "广西北部湾投资集团有限公司",
+   "published": "2026-12-15",
+   "title": "广西北部湾投资集团有限公司2026年面向专业投资者公开发行科技创新公司债券（第二期）募集说明书",
+   "url": "https://static.sse.com.cn/disclosure/bond/announcement/company/c/new/2026-12-15/246616_20261215_2SB3.pdf"
+  },
   "03b154112df491cccde4aaa6": {
    "issuer": "成都天府新区投资集团有限公司",
    "published": "2026-04-29",
@@ -23433,6 +23594,12 @@
    "published": "2026-04-29",
    "title": "江西省萍乡市昌盛城市投资有限公司公司债券年度报告（2025年）",
    "url": "https://static.sse.com.cn/disclosure/bond/announcement/corporate/c/new/2026-04-29/152289_20260429_70F1.pdf"
+  },
+  "061e7364a2eaf53d4f6a98e0": {
+   "issuer": "登封市建设投资集团有限公司",
+   "published": "2026-12-25",
+   "title": "登封市建设投资集团有限公司公司债券年度报告（2024年）（以此为准）",
+   "url": "https://static.sse.com.cn/disclosure/bond/announcement/corporate/c/new/2026-12-25/184644_20261225_1FL9.pdf"
   },
   "06a135428adf7f6aacbcb557": {
    "issuer": "张家口众联国控资产管理集团有限公司",
@@ -23686,6 +23853,12 @@
    "title": "新沂经济开发区建设发展有限公司2025年公司债券年度报告",
    "url": "https://static.sse.com.cn/disclosure/bond/announcement/corporate/c/new/2026-04-29/184548_20260429_ZP32.pdf"
   },
+  "1e2533f4078b040a42056e3f": {
+   "issuer": "漳州市九龙江集团有限公司",
+   "published": "2026-12-15",
+   "title": "漳州市九龙江集团有限公司2026年面向专业投资者公开发行公司债券（第二期）募集说明书",
+   "url": "https://static.sse.com.cn/disclosure/bond/announcement/company/c/new/2026-12-15/246609_20261215_ZR9S.pdf"
+  },
   "1e6f4a954846a779042862cf": {
    "issuer": "成都天府水城城乡水务建设有限公司",
    "published": "2026-04-29",
@@ -23811,6 +23984,12 @@
    "published": "2026-04-30",
    "title": "杭州高新金投控股集团有限公司公司债券年度报告（2025年）",
    "url": "https://static.sse.com.cn/disclosure/bond/announcement/corporate/c/new/2026-04-30/184703_20260430_1AF1.pdf"
+  },
+  "2a0efdbecbb620f3b09710b4": {
+   "issuer": "常州东方新城建设集团有限公司",
+   "published": "2026-12-17",
+   "title": "常州东方新城建设集团有限公司公司债券2025年年度报告（以此为准）",
+   "url": "https://static.sse.com.cn/disclosure/bond/announcement/company/c/new/2026-12-17/240266_20261217_OH9I.pdf"
   },
   "2abf79379b4c5577eb334fda": {
    "issuer": "杭州萧山国有资产经营集团有限公司",
@@ -24334,6 +24513,12 @@
    "title": "安义县城市建设投资发展集团有限公司公司债券年度报告（2025年）",
    "url": "https://static.sse.com.cn/disclosure/bond/announcement/corporate/c/new/2026-04-29/271188_20260429_DAO0.pdf"
   },
+  "5bf0fe1c4660893faf398d1a": {
+   "issuer": "安徽省投资集团控股有限公司",
+   "published": "2026-12-17",
+   "title": "安徽省投资集团控股有限公司2026年面向专业投资者公开发行科技创新公司债券（第四期）募集说明书",
+   "url": "https://static.sse.com.cn/disclosure/bond/announcement/company/c/new/2026-12-17/246627_20261217_5F0U.pdf"
+  },
   "5cca3bd25c5f62c468440f35": {
    "issuer": "肥城市城市资产经营集团有限公司",
    "published": "2026-04-29",
@@ -24507,6 +24692,12 @@
    "published": "2026-04-30",
    "title": "昌吉州国有资产投资经营集团有限公司公司债券年度报告（2025年）",
    "url": "https://static.sse.com.cn/disclosure/bond/announcement/company/c/new/2026-04-30/241938_20260430_37N3.pdf"
+  },
+  "6e860450d9f291e5011f08b9": {
+   "issuer": "拉萨市城市建设投资经营有限公司",
+   "published": "2026-12-18",
+   "title": "拉萨市城市建设投资经营有限公司2026年面向专业投资者公开发行公司债券（第一期）募集说明书",
+   "url": "https://static.sse.com.cn/disclosure/bond/announcement/company/c/new/2026-12-18/246611_20261218_XLHU.pdf"
   },
   "6eea24539ee22f34202083ca": {
    "issuer": "山东水泊梁山城建投资有限公司",
@@ -24747,6 +24938,12 @@
    "published": "2026-04-30",
    "title": "上海国盛（集团）有限公司公司债券年度报告（2025年）",
    "url": "https://static.sse.com.cn/disclosure/bond/announcement/company/c/new/2026-04-30/242783_20260430_WPML.pdf"
+  },
+  "86ca9bec42472da2900fb4b3": {
+   "issuer": "遵义市汇川区娄海情旅游发展投资有限公司",
+   "published": "2026-12-25",
+   "title": "遵义市汇川区娄海情旅游发展投资有限公司2024年公司债券年度报告（以此为准）",
+   "url": "https://static.sse.com.cn/disclosure/bond/announcement/corporate/c/new/2026-12-25/152660_20261225_6ZLI.pdf"
   },
   "86fe86d5d0d8b1362219a6a9": {
    "issuer": "郑州公共住宅建设投资有限公司",
@@ -25096,6 +25293,12 @@
    "title": "长沙麓山投资控股集团有限公司公司债券年度报告（2025年）",
    "url": "https://static.sse.com.cn/disclosure/bond/announcement/company/c/new/2026-04-29/240967_20260429_5KH0.pdf"
   },
+  "a9c5534dbd3028c997ebb1e5": {
+   "issuer": "漳州市九龙江集团有限公司",
+   "published": "2026-12-30",
+   "title": "漳州市九龙江集团有限公司2027年面向专业投资者公开发行公司债券（第一期）募集说明书",
+   "url": "https://static.sse.com.cn/disclosure/bond/announcement/company/c/new/2026-12-30/246699_20261230_M8EK.pdf"
+  },
   "aa0f625d675235da76b128df": {
    "issuer": "云和县国有资本运营有限公司",
    "published": "2026-04-29",
@@ -25210,6 +25413,12 @@
    "title": "唐山控股发展集团股份有限公司债券年度报告（2025年）",
    "url": "https://static.sse.com.cn/disclosure/bond/announcement/corporate/c/new/2026-04-29/271142_20260429_K2A7.pdf"
   },
+  "b37b96e0d5a92a04e8e8fc4f": {
+   "issuer": "登封市建设投资集团有限公司",
+   "published": "2026-12-25",
+   "title": "登封市建设投资集团有限公司公司债券年度报告（2025年）（以此为准）",
+   "url": "https://static.sse.com.cn/disclosure/bond/announcement/corporate/c/new/2026-12-25/184644_20261225_L0YD.pdf"
+  },
   "b3e1bc620031cab78eb0716e": {
    "issuer": "成都蒲江建设投资集团有限公司",
    "published": "2026-04-29",
@@ -25281,6 +25490,12 @@
    "published": "2026-04-29",
    "title": "厦门象屿金象控股集团有限公司公司债券年度报告（2025年）",
    "url": "https://static.sse.com.cn/disclosure/bond/announcement/company/c/new/2026-04-29/115693_20260429_4ZT0.pdf"
+  },
+  "b88dd29bb6f28664c95b46cb": {
+   "issuer": "漳州市九龙江集团有限公司",
+   "published": "2026-12-15",
+   "title": "漳州市九龙江集团有限公司2026年面向专业投资者公开发行公司债券（第二期）募集说明书",
+   "url": "https://static.sse.com.cn/disclosure/bond/announcement/company/c/new/2026-12-15/246610_20261215_FKNK.pdf"
   },
   "b8afbd79db1a804fa0ef411a": {
    "issuer": "重庆市綦江区东部新城开发建设有限公司",
@@ -25366,6 +25581,12 @@
    "title": "海宁市尖山新区开发有限公司公司债券年度报告（2025年）",
    "url": "https://static.sse.com.cn/disclosure/bond/announcement/corporate/c/new/2026-04-28/152838_20260428_KZU7.pdf"
   },
+  "bf7f7ac7f7d3033c762b9da3": {
+   "issuer": "北京电子控股有限责任公司",
+   "published": "2026-12-16",
+   "title": "北京电子控股有限责任公司2026年面向专业投资者公开发行科技创新公司债券（第四期）募集说明书",
+   "url": "https://static.sse.com.cn/disclosure/bond/announcement/company/c/new/2026-12-16/246629_20261216_WOTN.pdf"
+  },
   "bfee58702825087a2a21e506": {
    "issuer": "莆田市城厢区城乡建设投资集团有限公司",
    "published": "2026-04-29",
@@ -25384,11 +25605,23 @@
    "title": "宁夏交通投资集团有限公司2026年面向专业投资者公开发行公司债券（第一期）募集说明书",
    "url": "https://static.sse.com.cn/disclosure/bond/announcement/company/c/new/2026-02-03/244639_20260203_3PP7.pdf"
   },
+  "c19ba7d92289a81ad748d9f0": {
+   "issuer": "常州东方新城建设集团有限公司",
+   "published": "2026-12-17",
+   "title": "常州东方新城建设集团有限公司公司债券2025年年度报告（以此为准）",
+   "url": "https://static.sse.com.cn/disclosure/bond/announcement/company/c/new/2026-12-17/240524_20261217_13SR.pdf"
+  },
   "c26d0885d7205e2cec02469c": {
    "issuer": "休宁县齐云城市建设投资有限责任公司",
    "published": "2026-04-29",
    "title": "休宁县齐云城市建设投资有限责任公司公司债券2025年年度报告",
    "url": "https://static.sse.com.cn/disclosure/bond/announcement/corporate/c/new/2026-04-29/270095_20260429_JYJI.pdf"
+  },
+  "c27044f21a2634b4a45ddb35": {
+   "issuer": "常州东方新城建设集团有限公司",
+   "published": "2026-12-17",
+   "title": "常州东方新城建设集团有限公司公司债券2025年年度报告（以此为准）",
+   "url": "https://static.sse.com.cn/disclosure/bond/announcement/company/c/new/2026-12-17/240599_20261217_USU7.pdf"
   },
   "c2859cde113912963f7c3aea": {
    "issuer": "安徽当涂经济开发区建设投资有限责任公司",
@@ -25443,6 +25676,12 @@
    "published": "2026-04-28",
    "title": "内江投资控股集团有限公司公司债券年度报告（2025年）",
    "url": "https://static.sse.com.cn/disclosure/bond/announcement/corporate/c/new/2026-04-28/184189_20260428_YUQL.pdf"
+  },
+  "c6029269bb27d4340437be08": {
+   "issuer": "青岛国信发展（集团）有限责任公司",
+   "published": "2026-12-31",
+   "title": "青岛国信发展（集团）有限责任公司2027年面向专业投资者公开发行公司债券（第一期）募集说明书",
+   "url": "https://static.sse.com.cn/disclosure/bond/announcement/company/c/new/2026-12-31/246693_20261231_DKVR.pdf"
   },
   "c60628ec40adbdb846ae575a": {
    "issuer": "江苏先行控股集团有限公司",
@@ -25738,6 +25977,12 @@
    "title": "温州高新技术产业开发区国有控股集团有限公司公司债券年度报告（2025年）",
    "url": "https://static.sse.com.cn/disclosure/bond/announcement/corporate/c/new/2026-04-29/152576_20260429_VF6N.pdf"
   },
+  "e71e72cc22488e2cb485183a": {
+   "issuer": "青岛国信发展（集团）有限责任公司",
+   "published": "2026-12-31",
+   "title": "青岛国信发展（集团）有限责任公司2027年面向专业投资者公开发行公司债券（第一期）募集说明书",
+   "url": "https://static.sse.com.cn/disclosure/bond/announcement/company/c/new/2026-12-31/246692_20261231_OV6R.pdf"
+  },
   "e7478fb2a0e5669b1549a826": {
    "issuer": "江西省芦溪城市发展投资集团有限公司",
    "published": "2026-04-30",
@@ -25803,6 +26048,12 @@
    "published": "2026-04-30",
    "title": "延安经济技术开发建设投资有限公司2025年度报告",
    "url": "https://static.sse.com.cn/disclosure/bond/announcement/corporate/c/new/2026-04-30/184693_20260430_DHPJ.pdf"
+  },
+  "ed542617dcb7b7cb846f6600": {
+   "issuer": "常州东方新城建设集团有限公司",
+   "published": "2026-12-17",
+   "title": "常州东方新城建设集团有限公司公司债券2025年年度报告（以此为准）",
+   "url": "https://static.sse.com.cn/disclosure/bond/announcement/company/c/new/2026-12-17/241863_20261217_S9BQ.pdf"
   },
   "edcb193fd6496849a1695bfc": {
    "issuer": "安徽平天湖投资控股集团有限公司",
@@ -25893,6 +26144,12 @@
    "published": "2026-04-30",
    "title": "荆门市交通旅游投资集团有限公司公司债券年度报告（2025年）",
    "url": "https://static.sse.com.cn/disclosure/bond/announcement/corporate/c/new/2026-04-30/184742_20260430_LIVH.pdf"
+  },
+  "fa87b3ebde6feb87c1dce243": {
+   "issuer": "常州东方新城建设集团有限公司",
+   "published": "2026-12-17",
+   "title": "常州东方新城建设集团有限公司公司债券2025年年度报告（以此为准）",
+   "url": "https://static.sse.com.cn/disclosure/bond/announcement/company/c/new/2026-12-17/242578_20261217_DM3A.pdf"
   },
   "fad07068a921f3172e6dafc4": {
    "issuer": "江西吉湖发展集团有限公司",
