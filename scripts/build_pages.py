@@ -25,6 +25,7 @@ label = '离线快照　截至 <span id="asof">—</span>'
 if label not in head:
     raise ValueError("Missing dashboard date header")
 head = head.replace(label, '<div>在线版 v6.0 · 标债截至 <span id="asof">—</span><br>最新收录公告 <span id="published">—</span></div>')
+js = "const ASOF" + js.split("/* --- 一键更新", 1)[0]
 # Bind both labels to the loaded snapshot, even if the tab or CDN cached an older build.
 js = "\n".join(line for line in js.splitlines() if not line.strip().startswith("$('#asof').textContent")) + "\n"
 js += """
@@ -35,7 +36,6 @@ version = hashlib.sha256(raw.encode()).hexdigest()[:16]
 head = head.replace('onclick="openUpdatePanel()"', 'disabled').replace("一键更新", "复制查询链接")
 stamp = datetime.now(timezone(timedelta(hours=8))).strftime("%Y-%m-%d %H:%M")
 head = head.replace('<footer class="credit">', f'<footer class="credit">页面生成于 {stamp} 北京时间 · ')
-js = "const ASOF" + js.split("/* --- 一键更新", 1)[0]
 share = (root / "scripts/share.js").read_text(encoding="utf8")
 js = js.replace("fillProv();\nfillCity();\nrenderAll();", share)
 if share not in js:
