@@ -42,6 +42,7 @@ OUTPUT_PATH = BASE_DIR / "data" / "bonds_abs_exchange.csv"
 import sys
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from fetch_exchange_bonds import (  # noqa: E402
+    szse_report,
     GeoIndex,
     GEO_PATH,
     MIN_MATURITY,
@@ -61,11 +62,6 @@ SSE_HEADERS = {
 SSE_BOND_TYPE = "证券公司资产支持证券"
 SSE_PAGE_SIZE = 2000
 
-SZSE_URL = "https://bond.szse.cn/api/report/ShowReport/data"
-SZSE_HEADERS = {
-    "Referer": "https://bond.szse.cn/",
-    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
-}
 SZSE_CATALOG = "gscpxq"
 
 # 发起人为这些主体时视为 SPV/通道，改用产品全称判定城投
@@ -124,14 +120,7 @@ def fetch_sse_all() -> list[dict]:
 
 def fetch_szse_all() -> list[dict]:
     session = requests.Session()
-    response = session.get(
-        SZSE_URL,
-        params={"SHOWTYPE": "JSON", "CATALOGID": SZSE_CATALOG, "TABKEY": "tab1", "PAGENO": "1", "PAGESIZE": "15"},
-        headers=SZSE_HEADERS,
-        timeout=90,
-    )
-    response.raise_for_status()
-    rows = response.json()[0].get("data", [])
+    rows = szse_report(session, SZSE_CATALOG)["data"]
     print(f"深交所证券基本信息全量: {len(rows)} 条")
     abs_rows = [r for r in rows if "资产支持证券" in str(r.get("cplx") or "")]
     print(f"深交所企业 ABS: {len(abs_rows)} 条")

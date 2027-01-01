@@ -43,11 +43,7 @@ SSE_HEADERS = {
 SSE_BOND_TYPES = ["公司债券,企业债券,新企业债券", "非公开发行公司债券"]
 SSE_PAGE_SIZE = 2000
 
-SZSE_URL = "https://bond.szse.cn/api/report/ShowReport/data"
-SZSE_HEADERS = {
-    "Referer": "https://bond.szse.cn/",
-    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
-}
+SZSE_HOSTS = ("www.szse.cn", "bond.szse.cn")
 SZSE_CATALOGS = [("1907_gsz", "公募"), ("1900_ints", "私募")]
 
 STRONG_KEYWORDS = [
@@ -405,28 +401,45 @@ def fetch_sse_all() -> list[dict]:
     return rows
 
 
+def szse_report(session, catalog_id, page_no=1):
+    """Try both official report endpoints and reuse the working host for later pages."""
+    params = {"SHOWTYPE": "JSON", "CATALOGID": catalog_id, "TABKEY": "tab1",
+              "PAGENO": str(page_no), "PAGESIZE": "15"}
+    start = getattr(session, "_szse_index", 0)
+    for attempt in range(4):
+        index = (start + attempt) % len(SZSE_HOSTS)
+        base = "https://" + SZSE_HOSTS[index]
+        try:
+            response = session.get(
+                base + "/api/report/ShowReport/data", params=params,
+                headers={"Referer": base + "/", "User-Agent": SSE_HEADERS["User-Agent"]},
+                timeout=(8, 90 if catalog_id == "gscpxq" else 30),
+            )
+            response.raise_for_status()
+            report = response.json()[0]
+            rows = report["data"]
+            if not isinstance(rows, list) or not rows or "zqdm" not in rows[0]:
+                raise ValueError("空页或字段缺失")
+            if catalog_id == "gscpxq":
+                if not any("资产支持证券" in str(r.get("cplx")) for r in rows):
+                    raise ValueError("未找到企业 ABS")
+            elif int(report["metadata"]["pagecount"]) < page_no:
+                raise ValueError("页数异常")
+            if page_no == 1 or attempt:
+                print(f"深交所 {catalog_id} 第 {page_no} 页来源 {base}")
+            session._szse_index = index
+            return report
+        except (requests.RequestException, ValueError, TypeError, IndexError, KeyError) as exc:
+            print(f"{base} {catalog_id} 第 {page_no} 页失败: {exc}")
+            if attempt == 3:
+                raise
+            time.sleep(2 ** attempt)
+
+
 def fetch_szse_catalog(session: requests.Session, catalog_id: str, page_count: int) -> list[dict]:
-    rows: list[dict] = []
+    rows = []
     for page_no in range(1, page_count + 1):
-        params = {
-            "SHOWTYPE": "JSON",
-            "CATALOGID": catalog_id,
-            "TABKEY": "tab1",
-            "PAGENO": str(page_no),
-            "PAGESIZE": "15",
-        }
-        last_error = None
-        for _ in range(3):
-            try:
-                response = session.get(SZSE_URL, params=params, headers=SZSE_HEADERS, timeout=30)
-                response.raise_for_status()
-                rows.extend(response.json()[0].get("data", []))
-                break
-            except Exception as exc:  # noqa: BLE001
-                last_error = exc
-                time.sleep(1)
-        else:
-            raise RuntimeError(f"深交所请求失败 {catalog_id} 第 {page_no} 页：{last_error}")
+        rows.extend(szse_report(session, catalog_id, page_no)["data"])
         if page_no % 20 == 0:
             print(f"  深交所 {catalog_id}: {page_no}/{page_count} 页")
         time.sleep(0.1)
@@ -437,19 +450,7 @@ def fetch_szse_all() -> list[dict]:
     session = requests.Session()
     rows: list[dict] = []
     for catalog_id, method in SZSE_CATALOGS:
-        for attempt in range(3):
-            try:
-                probe = session.get(
-                    SZSE_URL,
-                    params={"SHOWTYPE": "JSON", "CATALOGID": catalog_id, "TABKEY": "tab1", "PAGENO": "1", "PAGESIZE": "15"},
-                    headers=SZSE_HEADERS,
-                    timeout=30,
-                ).json()[0]["metadata"]
-                break
-            except (requests.RequestException, ValueError, IndexError, KeyError):
-                if attempt == 2:
-                    raise
-                time.sleep(3 * (attempt + 1))
+        probe = szse_report(session, catalog_id)["metadata"]
         page_count = int(probe["pagecount"])
         print(f"深交所 {probe['name']}: {probe['recordcount']} 条，{page_count} 页")
         part = fetch_szse_catalog(session, catalog_id, page_count)
