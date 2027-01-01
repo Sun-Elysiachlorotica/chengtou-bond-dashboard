@@ -1,5 +1,6 @@
 from pathlib import Path
 import gzip
+import hashlib
 import json
 from datetime import datetime, timezone, timedelta
 
@@ -19,7 +20,18 @@ data["disclosures"] = list(documents.values())
 raw = json.dumps(data, ensure_ascii=False, separators=(",",":"))
 (site / "snapshot.bin").write_bytes(gzip.compress(raw.encode(), mtime=0))
 (site / "echarts.min.js").write_bytes((root / "scripts/echarts.min.js").read_bytes())
-head = head.replace("离线快照", "在线版 v6.0").replace("地方国企标准化债务观察", "城投债观察 v6.0")
+head = head.replace("地方国企标准化债务观察", "城投债观察 v6.0")
+label = '离线快照　截至 <span id="asof">—</span>'
+if label not in head:
+    raise ValueError("Missing dashboard date header")
+head = head.replace(label, '<div>在线版 v6.0 · 标债截至 <span id="asof">—</span><br>最新收录公告 <span id="published">—</span></div>')
+# Bind both labels to the loaded snapshot, even if the tab or CDN cached an older build.
+js = "\n".join(line for line in js.splitlines() if not line.strip().startswith("$('#asof').textContent")) + "\n"
+js += """
+$('#asof').textContent = dstr(ASOF) + (D.oldest && D.oldest < ASOF ? '（最早来源 '+dstr(D.oldest)+'）' : '');
+$('#published').textContent = publicDocs.reduce((day,d)=>d.published>day?d.published:day,'') || '—';
+"""
+version = hashlib.sha256(raw.encode()).hexdigest()[:16]
 head = head.replace('onclick="openUpdatePanel()"', 'disabled').replace("一键更新", "复制查询链接")
 stamp = datetime.now(timezone(timedelta(hours=8))).strftime("%Y-%m-%d %H:%M")
 head = head.replace('<footer class="credit">', f'<footer class="credit">页面生成于 {stamp} 北京时间 · ')
@@ -49,5 +61,8 @@ head += """
 })();
 </script></body></html>
 """
+script_version = hashlib.sha256((site / "dashboard.js").read_bytes()).hexdigest()[:16]
+head = head.replace('src="dashboard.js"', f'src="dashboard.js?v={script_version}"')
+head = head.replace("fetch('snapshot.bin')", f"fetch('snapshot.bin?v={version}', {{cache:'no-cache'}})")
 (site / "index.html").write_text(head, encoding="utf8")
 print(data["asof"], len(data["b"]))
