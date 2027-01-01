@@ -1,4 +1,10 @@
-# 城投债观察 4.1
+# 城投债观察 5.0
+
+**[打开在线看板](https://sun-elysiachlorotica.github.io/chengtou-bond-dashboard/)** · 无需安装，使用支持 gzip DecompressionStream 的现代浏览器。在侧栏复制查询链接，可保留地区、口径、页签和债券明细关键词。分享前请检查关键词。
+
+GitHub Actions 每天北京时间 21:27 计划更新公开行情，实际执行可能延迟。仅在采集、校验和构建成功后部署到 Pages，失败时保留线上版本。以页面数据截止日为准。财政、股权和人工核实的 PPN 不随行情自动更新。成功快照通过 Actions 缓存延续，缓存失效后从仓库快照开始。可在 Actions → Bond dashboard 手动触发。在线更新不改写仓库离线文件。
+
+本地运行 python scripts/build_pages.py 从单文件看板生成 build/pages，再用 python -m http.server 8000 --directory build/pages 预览。
 
 按四层研究口径查询地方国企的标准化债务，比较区域到期压力，追溯扩大范围后新增的发行人和债券。桌面应用可复核主体和补录债券，单文件 HTML 可离线查看。金额单位为人民币亿元。
 

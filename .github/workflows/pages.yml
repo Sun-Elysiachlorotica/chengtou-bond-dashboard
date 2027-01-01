@@ -1,0 +1,66 @@
+name: Bond dashboard
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/pages.yml'
+      - 'scripts/build_pages.py'
+      - 'scripts/share.js'
+      - '城投债看板.html'
+  schedule:
+    - cron: '27 13 * * *'
+  workflow_dispatch:
+    inputs:
+      refresh:
+        type: boolean
+        default: true
+        description: Refresh public data before deploying
+concurrency:
+  group: pages
+  cancel-in-progress: false
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    env:
+      TZ: Asia/Shanghai
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/cache/restore@v4
+        id: data
+        with:
+          path: data/bonds_*.csv
+          key: national-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: national-
+      - if: github.event_name == 'schedule' || inputs.refresh || steps.data.outputs.cache-matched-key
+        run: pip install 'pandas>=2.2,<3' requests filelock pdfplumber pypdfium2
+      - if: github.event_name == 'schedule' || inputs.refresh
+        run: python scripts/update_all.py
+      - if: github.event_name != 'schedule' && !inputs.refresh && steps.data.outputs.cache-matched-key
+        run: python scripts/export_html.py
+      - run: python scripts/build_pages.py && node --check build/pages/dashboard.js
+      - if: github.event_name == 'schedule' || inputs.refresh
+        uses: actions/cache/save@v4
+        with:
+          path: data/bonds_*.csv
+          key: national-${{ github.run_id }}-${{ github.run_attempt }}
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: build/pages
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/deploy-pages@v4
+        id: deploy
