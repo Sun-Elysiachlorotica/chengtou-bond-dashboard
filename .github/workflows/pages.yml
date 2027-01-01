@@ -26,8 +26,46 @@ concurrency:
 permissions:
   contents: read
 jobs:
+  # Each retry gets a fresh hosted runner. Only validated snapshots are saved.
+  market:
+    if: github.event_name == 'schedule' || inputs.refresh
+    strategy:
+      max-parallel: 1
+      fail-fast: true
+      matrix:
+        attempt: [1, 2, 3]
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    env:
+      TZ: Asia/Shanghai
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache/restore@v4
+        id: snapshot
+        with:
+          path: data/bonds_*.csv
+          key: national-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: national-
+      - if: steps.snapshot.outputs.cache-hit != 'true'
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - if: steps.snapshot.outputs.cache-hit != 'true'
+        run: pip install 'pandas>=2.2,<3' requests filelock pdfplumber pypdfium2
+      - if: steps.snapshot.outputs.cache-hit != 'true'
+        id: fetch
+        continue-on-error: ${{ matrix.attempt < 3 }}
+        run: python scripts/update_all.py
+      - if: steps.fetch.outcome == 'success'
+        uses: actions/cache/save@v4
+        with:
+          path: data/bonds_*.csv
+          key: national-${{ github.run_id }}-${{ github.run_attempt }}
   build:
-    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    needs: market
+    if: >-
+      !cancelled() && (needs.market.result == 'success' || needs.market.result == 'skipped') &&
+      (github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success')
     runs-on: ubuntu-latest
     timeout-minutes: 150
     env:
@@ -43,18 +81,13 @@ jobs:
           path: data/bonds_*.csv
           key: national-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: national-
-      - if: github.event_name == 'schedule' || inputs.refresh || steps.data.outputs.cache-matched-key
-        run: pip install 'pandas>=2.2,<3' requests filelock pdfplumber pypdfium2
-      - if: github.event_name == 'schedule' || inputs.refresh
-        run: python scripts/update_all.py
-      - if: github.event_name != 'schedule' && !inputs.refresh && steps.data.outputs.cache-matched-key
-        run: python scripts/export_html.py
+      - if: needs.market.result == 'success' && steps.data.outputs.cache-hit != 'true'
+        run: echo "::error::Validated market snapshot unavailable" && exit 1
+      - if: steps.data.outputs.cache-matched-key
+        run: |
+          pip install 'pandas>=2.2,<3' requests filelock pdfplumber pypdfium2
+          python scripts/export_html.py
       - run: python scripts/build_pages.py && node --check build/pages/dashboard.js
-      - if: github.event_name == 'schedule' || inputs.refresh
-        uses: actions/cache/save@v4
-        with:
-          path: data/bonds_*.csv
-          key: national-${{ github.run_id }}-${{ github.run_attempt }}
       - uses: actions/upload-pages-artifact@v3
         with:
           path: build/pages
