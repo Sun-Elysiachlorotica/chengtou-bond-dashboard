@@ -6,36 +6,16 @@
 <title>地方国企标准化债务观察</title>
 <style>
   :root{
-    --blue:#2F6BFF; --blue-l:#EAF0FF; --orange:#F2994A; --green:#27AE60;
-    --ink:#1F2937; --ink2:#4B5563; --ink3:#6B7280; --line:#E5EAF2; --bg:#F7F9FC;
+    --blue:#08796C; --blue-l:#e1f3ee; --orange:#E68D44; --green:#27AE60;
+    --ink:#162f31; --ink2:#405d59; --ink3:#576e6b; --line:#dce6e3; --bg:#f3f6f5;
   }
   *{box-sizing:border-box;}
   body{margin:0;background:#fff;color:var(--ink);padding-bottom:64px;
     font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
     font-size:14px;line-height:1.6;}
   .wm-bg{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;}
-  header,.tabs,.wrap,footer.credit{position:relative;z-index:1;}
-  .wm{position:fixed;right:12px;bottom:12px;z-index:60;pointer-events:none;
-    background:rgba(255,255,255,.86);border:1px solid var(--line);border-radius:20px;
-    padding:4px 12px;font-size:11px;color:#4B5563;box-shadow:0 2px 8px rgba(31,41,55,.08);}
   footer.credit{max-width:1400px;margin:0 auto;padding:14px 16px 22px;color:var(--ink3);
     font-size:12px;text-align:center;border-top:1px solid var(--line);}
-  header{background:linear-gradient(120deg,#1E4FD8,#2F6BFF 55%,#5B8CFF);color:#fff;padding:22px 18px 18px;}
-  .wrap{max-width:1400px;margin:0 auto;padding:0 16px;}
-  header .wrap{padding:0 4px;}
-  h1{margin:0;font-size:22px;font-weight:700;letter-spacing:.5px;}
-  .zju{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;
-    border-radius:50%;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.5);
-    font-size:10px;font-weight:700;letter-spacing:.3px;vertical-align:3px;margin-left:9px;}
-  header p{margin:4px 0 0;font-size:12px;color:rgba(255,255,255,.85);}
-  .hdr-row{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;}
-  .btn-update{display:inline-flex;align-items:center;gap:7px;flex-shrink:0;
-    background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.6);
-    border-radius:9px;padding:9px 15px;font-size:13px;font-weight:600;cursor:pointer;
-    font-family:inherit;transition:.18s;white-space:nowrap;}
-  .btn-update:hover{background:rgba(255,255,255,.3);}
-  .btn-update:disabled{opacity:.55;cursor:default;}
-  .btn-update .dot{width:8px;height:8px;border-radius:50%;background:#7CFFB2;box-shadow:0 0 0 3px rgba(124,255,178,.25);}
   /* 更新进度面板 */
   .overlay{position:fixed;inset:0;z-index:100;background:rgba(15,23,42,.5);
     display:none;align-items:center;justify-content:center;padding:20px;}
@@ -54,7 +34,7 @@
     border-radius:50%;animation:spin .8s linear infinite;}
   @keyframes spin{to{transform:rotate(360deg);}}
   .pbar{height:8px;background:var(--line);border-radius:6px;overflow:hidden;margin-bottom:6px;}
-  .pbar i{display:block;height:100%;background:linear-gradient(90deg,#2F6BFF,#5B8CFF);
+  .pbar i{display:block;height:100%;background:linear-gradient(90deg,#08796C,#51b49e);
     width:0;transition:width .4s ease;}
   .pbar-txt{font-size:12px;color:var(--ink3);margin-bottom:16px;}
   .console{background:#0E1726;color:#C8D3E6;border-radius:10px;padding:14px;
@@ -69,32 +49,17 @@
   .panel-ft .hint b{color:var(--ink2);}
   .btn-primary{background:var(--blue);color:#fff;border:0;border-radius:9px;
     padding:9px 18px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;}
-  .btn-primary:hover{background:#2459E6;}
+  .btn-primary:hover{background:#07574f;}
   .btn-primary:disabled{opacity:.5;cursor:default;}
   .btn-ghost{background:#fff;color:var(--ink2);border:1px solid var(--line);border-radius:9px;
     padding:9px 18px;font-size:13px;cursor:pointer;font-family:inherit;}
   .btn-ghost:hover{background:var(--bg);}
-  .tabs{position:sticky;top:0;z-index:20;background:#fff;border-bottom:1px solid var(--line);
-    display:flex;gap:2px;overflow-x:auto;padding:0 8px;}
-  .tabs button{border:0;background:none;padding:12px 14px;font-size:14px;color:var(--ink3);
-    cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap;font-family:inherit;}
-  .tabs button.on{color:var(--blue);border-bottom-color:var(--blue);font-weight:600;}
-  .filters{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:12px 0;}
-  .filters label{font-size:12px;color:var(--ink3);margin-right:4px;}
   select,input[type=text]{border:1px solid var(--line);border-radius:8px;padding:6px 9px;font-size:13px;
     background:#fff;color:var(--ink);font-family:inherit;outline:none;}
   select:focus,input[type=text]:focus{border-color:var(--blue);}
   .chk{display:flex;align-items:center;gap:5px;font-size:13px;color:var(--ink2);cursor:pointer;}
   .page{display:none;padding-bottom:40px;}
   .page.on{display:block;}
-  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(158px,1fr));gap:10px;margin:6px 0 16px;}
-  .kpi{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:11px 14px;}
-  .kpi .k{font-size:12px;color:var(--ink3);}
-  .kpi .v{font-size:19px;font-weight:700;margin-top:2px;}
-  .kpi .u{font-size:11px;color:var(--ink3);font-weight:400;margin-left:3px;}
-  .card{border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:14px;background:#fff;}
-  .card h3{margin:0 0 8px;font-size:14px;font-weight:600;}
-  .chart{width:100%;height:300px;}
   .scroll{overflow:auto;max-height:70vh;border:1px solid var(--line);border-radius:10px;}
   table{border-collapse:collapse;width:100%;font-size:13px;font-variant-numeric:tabular-nums;}
   th,td{padding:7px 10px;text-align:right;white-space:nowrap;border-bottom:1px solid #F1F4F9;}
@@ -120,89 +85,181 @@
   summary{cursor:pointer;font-size:13px;color:var(--ink2);font-weight:600;}
   details ul{margin:8px 0 0;padding-left:18px;color:var(--ink3);font-size:12px;}
   details li{margin-bottom:3px;}
-  header{background:linear-gradient(110deg,#0c294c,#164779 65%,#18636f);}
-  .tabs{padding:0 max(8px,calc((100% - 1370px)/2));}
-  .filters{padding:18px 0;}
-  .kpi,.horizon{font-variant-numeric:tabular-nums;}
-  .kpi{background:#fff;border-radius:8px;}
-  .kpi:first-child{background:#eff6ff;border-color:#bed7f7;color:#14477f;}
-  .kpi .v{font-size:clamp(16px,1.5vw,22px);}
-  .horizon{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;background:#f1f7f9;
-    border-left:4px solid #147974;padding:16px 18px;border-radius:6px;color:#244462;}
-  .horizon b{display:block;font-size:18px;color:#125f60;}
-  .quality{margin:10px 0 18px;font-size:13px;color:#475970;}
-  #tiers{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:12px 0;}
-  #tiers button{cursor:pointer;color:var(--ink2);border:1px solid var(--line);background:white;padding:12px;text-align:left;border-radius:8px;font:inherit;}
-  #tiers button.active{background:#eef6ff;border-color:#3779c8;color:#17477e;}
-  #tiers b{display:block;font-size:18px;font-variant-numeric:tabular-nums;}
-  #tiers small{display:block;}
-  #tiers i{margin:8px 0;height:5px;display:block;border-radius:4px;background:#2977b0;}
-  @media(max-width:850px){#tiers{grid-template-columns:repeat(2,minmax(0,1fr));}}
-  .charts{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:14px;}
-  .charts .card{min-width:0;}
-  .charts .chart{height:350px;}
-  @media (max-width:980px){.charts{grid-template-columns:100%;}.horizon{grid-template-columns:repeat(2,1fr);}}
-  @media (max-width:640px){
-    h1{font-size:18px;} .kpi .v{font-size:16px;} .chart{height:240px;}
-    .filters{gap:8px;} select{max-width:150px;}
+  body{background:var(--bg);font-variant-numeric:tabular-nums;padding:0;color:var(--ink)}
+  :root{--rail:244px;--gap:18px}
+  aside{position:fixed;inset:0 auto 0 0;z-index:25;width:var(--rail);background:white;border-right:1px solid var(--line);overflow:auto;padding:30px 22px}
+  main{margin-left:var(--rail);min-width:0}
+  .wrap{padding:0 clamp(24px,3vw,54px);margin:auto;max-width:1580px}
+  .brand{display:flex;gap:10px;align-items:center;font-size:20px;letter-spacing:1px;font-weight:700}
+  .brand svg{width:35px;height:35px}
+  .top,.line,.card h3{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
+  .top{padding:30px 0 20px}
+  h1{font-size:clamp(22px,2vw,30px);margin:0;letter-spacing:.5px}
+  .stamp{font-size:13px;color:var(--ink2);display:flex;gap:10px;align-items:center}
+  .stamp:before{content:"";background:var(--blue);width:7px;height:7px;border-radius:50%;box-shadow:0 0 0 4px #deefec}
+  .filters{margin-top:34px}
+  .filters>div{margin-bottom:15px}
+  .filters select{display:block;width:100%;max-width:none;margin-top:6px;background:var(--bg);padding:9px 10px}
+  .filters label{font-size:13px;color:var(--ink2)}
+  .filters .chk{margin:12px 0;gap:9px}
+  input[type=checkbox]{width:16px;height:16px;margin:0;accent-color:var(--blue)}
+  .line b{font-size:14px}
+  button{font-family:inherit;cursor:pointer}
+  :focus-visible{outline:3px solid #87cabc;outline-offset:3px}
+  #reset{background:none;border:0;color:var(--blue);font-size:13px}
+  #scope{display:block;border-top:1px solid var(--line);padding-top:14px;margin-top:19px}
+  .btn-update{background:white;color:var(--blue);border:1px solid #bfd9d3;border-radius:9px;font-weight:600;padding:10px 14px;width:100%;margin:18px 0}
+  .btn-update:before{content:"↻";font-size:16px;margin-right:8px}
+  .btn-update:hover,.tabs button:hover{background:#edf7f4}
+  #mobile{display:none}
+  .tabs{display:flex;gap:clamp(15px,2.2vw,38px);overflow:auto;border-bottom:1px solid #d3dfdc;margin:0 0 20px;scrollbar-width:thin}
+  .tabs button{white-space:nowrap;background:transparent;border:0;border-bottom:3px solid transparent;color:var(--ink2);padding:11px 2px;font-size:15px}
+  .tabs button.on{border-color:var(--blue);font-weight:700;color:#056558}
+  .page{padding-bottom:10px}
+  .kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--gap)}
+  .kpi,.card,.scroll,main details{background:white;border:1px solid var(--line);border-radius:14px;box-shadow:0 2px 4px #173f3403}
+  .kpi{padding:17px clamp(13px,1.5vw,24px);container-type:inline-size}
+  .kpi .k,.kpi .u,.kpi small{color:var(--ink3);font-size:13px}
+  .kpi .v{font:650 clamp(17px,14cqi,34px)/1.5 "Segoe UI",sans-serif;letter-spacing:-.5px;margin:4px 0;white-space:nowrap}
+  .kpi .u{font-weight:400;margin-left:5px;font-size:clamp(11px,6cqi,14px)}
+  .kpi:first-child{background:#07574f;color:white;border-color:#07574f}
+  .kpi:first-child :is(.k,.u,small){color:#cdeae5}
+  .kpi:nth-child(3) .v{color:#087969}
+  .horizon{display:flex;flex-wrap:wrap;gap:8px 26px;color:var(--ink3);margin:16px 0 8px;font-size:13px}
+  .horizon b{margin-left:8px;color:var(--ink);font-size:14px}
+  .charts{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:var(--gap)}
+  .card{min-width:0;padding:20px;margin-bottom:var(--gap)}
+  .card h3{margin:0 0 16px;font-size:16px}
+  .card h3 small{font-size:12px;font-weight:400;color:var(--ink3)}
+  .chart{width:100%;height:310px}
+  .rank{display:grid;grid-template-columns:minmax(50px,auto) 1fr 64px;align-items:center;gap:14px;height:38px;font-size:13px}
+  .rank span{min-width:66px}
+  .rank b{text-align:right;font-weight:600}
+  .rank em{height:7px;border-radius:6px;background:#edf3f2;overflow:hidden}
+  .rank i{display:block;height:100%;border-radius:6px;background:#63ac9d}
+  .rank:first-child i{background:#087669}
+  #c-prov{max-height:310px;overflow:auto;scrollbar-width:thin;padding-right:5px}
+  #warning:not(:empty){background:#fff3df;color:#724615;padding:10px 14px;margin-bottom:14px;border-radius:8px}
+  .quality{margin:0 0 15px;font-size:13px;color:var(--ink3)}
+  #tiers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:15px 0}
+  #tiers button{padding:17px;background:white;border-radius:10px;border:1px solid var(--line);font:inherit;text-align:left;color:var(--ink2)}
+  #tiers button.active{border-color:var(--blue);background:#eef8f5;color:#07574f}
+  #tiers i{display:block;background:var(--blue);height:5px;border-radius:6px;margin:8px 0}
+  #tiers b,#tiers small{display:block}
+  #tiers b{font-size:21px}
+  main details{margin:8px 0 16px;padding:14px 18px}
+  main details summary{font-size:14px}
+  th,td{padding:10px 13px}
+  tbody tr:hover{background:#eff9f6}
+  .bar{margin-bottom:15px}
+  .btn{background:#08796c;color:white;font-size:13px;padding:9px 15px;border:none}
+  .btn:hover{background:#07574f;color:white}
+  .btn:disabled{opacity:.46}
+  .wm-bg{opacity:.45}
+  .wrap{position:relative}
+  #pressure{overflow:auto}
+  .cal td:first-child,.cal th:first-child{min-width:88px}
+  footer.credit{padding:16px 20px 26px}
+  @media(max-width:1150px){
+    :root{--rail:215px;--gap:12px}
+    aside{padding:22px 16px}
+    .card{padding:16px}
+    .kpi small{font-size:12px}
+    .kpi .v{font-size:13.5cqi}
+    .charts{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}
   }
+  @media(max-width:980px){
+    :root{--rail:0px}
+    aside{position:relative;width:auto;padding:14px 20px;border:0;border-bottom:1px solid var(--line)}
+    #mobile{display:block}
+    .filters{display:none;margin-top:16px}
+    .filters.show{display:grid;grid-template-columns:1fr 1fr;gap:8px 14px}
+    .filters>div,.filters label.chk{margin:0}
+    .filters .line,#scope{grid-column:1/-1}
+    .top{padding:17px 0}
+    .wrap{padding:0 18px}
+    .btn-update{margin:4px 0}
+    .charts{grid-template-columns:1fr}
+    .kpis{grid-template-columns:1fr 1fr}
+    .kpi .v{font-size:clamp(18px,13cqi,28px)}
+  }
+  @media(max-width:560px){
+    :root{--gap:10px}
+    .wrap{padding:0 12px}
+    .brand{font-size:18px}
+    .top{gap:5px}
+    .kpi{padding:12px}
+    .kpi .k,.kpi small,.horizon,.stamp{font-size:12px}
+    .kpi .v{font-size:clamp(15px,13cqi,22px)}
+    .kpi .u{margin-left:3px}
+    .horizon{display:grid;grid-template-columns:1fr 1fr;gap:6px 8px;margin:12px 0 5px}
+    .horizon b{font-size:12px;margin-left:4px}
+    .tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:0 8px;margin-bottom:12px}
+    .tabs button{font-size:14px;padding:8px 0}
+    .chart{height:235px}
+    #tiers{grid-template-columns:1fr}
+    .card{padding:14px}
+    #f-kw{width:100%;min-width:0!important}
+    .panel-ft{flex-wrap:wrap}
+  }
+
 </style>
 </head>
 <body data-wm="孙海天 sunhaitian@zju.edu.cn">
 <svg class="wm-bg" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
   <defs>
     <pattern id="wmp" width="340" height="190" patternUnits="userSpaceOnUse" patternTransform="rotate(-24)">
-      <text x="0" y="100" font-size="15" fill="#1F2937" fill-opacity="0.045"
+      <text x="0" y="100" font-size="15" fill="#162f31" fill-opacity="0.045"
         font-family="-apple-system,PingFang SC,Microsoft YaHei,sans-serif">孙海天 sunhaitian@zju.edu.cn</text>
     </pattern>
   </defs>
   <rect width="100%" height="100%" fill="url(#wmp)"/>
 </svg>
-<div class="wm">孙海天 · sunhaitian@zju.edu.cn</div>
-<header>
-  <div class="wrap">
-    <div class="hdr-row">
-      <div>
-        <h1>地方国企标准化债务观察<span class="zju" title="Zhejiang University">ZJU</span></h1>
-        <p>沪深交易所与银行间市场 · 公司债 / 企业债 / 中票 / 短融 / 超短融 / ABS / ABN / 绿债 / 项目收益债 / 部分 PPN · 数据截止 <span id="asof">—</span> · 离线快照</p>
-        <p>制作：孙海天 · sunhaitian@zju.edu.cn</p>
-      </div>
-      <button class="btn-update" id="btnUpdate" onclick="openUpdatePanel()" title="抓取全部品种数据并重建看板">
-        <span class="dot"></span><span id="btnUpdateText">一键更新</span>
-      </button>
-    </div>
+<aside>
+  <div class="line">
+    <div class="brand"><svg viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#07574f"/><path d="M10 27V17M18 27V12" stroke="#dcf9ec" stroke-width="4"/><path d="M26 27V7" stroke="#8ee2c3" stroke-width="4"/></svg>城投债观察</div>
+    <button class="btn" id="mobile" aria-controls="filters" aria-expanded="false">筛选</button>
   </div>
-</header>
-
-<nav class="tabs" id="tabs">
-  <button class="on" data-p="p1">总览</button>
-  <button data-p="p2">城市全景</button>
-  <button data-p="p3">到期日历</button>
-  <button data-p="p4">债券明细</button>
-</nav>
-
-<div class="wrap">
-  <div class="filters">
-    <div><label>主体范围</label><select id="f-tier">
+  <div class="filters" id="filters">
+    <div class="line"><b>筛选条件</b><button id="reset">重置</button></div>
+    <div><label for="f-tier">主体范围</label><select id="f-tier">
       <option value="1">狭义城投</option><option value="2">广义城投</option>
       <option value="3">泛城投</option><option value="4" selected>地方国企全口径</option>
       <option value="5">全部已采集主体</option></select></div>
-    <div><label>省份</label><select id="f-prov"></select></div>
-    <div><label>城市</label><select id="f-city"></select></div>
-    <label class="chk"><input type="checkbox" id="f-priv" checked> 含私募债</label>
-    <div><label>到期口径</label><select id="f-basis">
+    <div><label for="f-prov">省份</label><select id="f-prov"></select></div>
+    <div><label for="f-city">城市</label><select id="f-city"></select></div>
+    <div><label for="f-basis">到期口径</label><select id="f-basis">
       <option value="m">到期日</option><option value="p">回售行权日</option></select></div>
+    <label class="chk"><input type="checkbox" id="f-priv" checked> 含私募债</label>
     <label class="chk"><input type="checkbox" id="f-fin"> 含金融类</label>
     <label class="chk"><input type="checkbox" id="f-check"> 仅资料或人工复核</label>
     <label class="chk"><input type="checkbox" id="f-ppn"> 含 PPN</label>
     <span class="muted" id="scope"></span>
+    <button class="btn-update" id="btnUpdate" onclick="openUpdatePanel()"><span id="btnUpdateText">一键更新</span></button>
+    <div class="muted">孙海天 · ZJU<br>sunhaitian@zju.edu.cn</div>
   </div>
-
-  <!-- 总览 -->
+</aside>
+<main><div class="wrap">
+  <div class="top"><h1>地方国企债务观察</h1><div class="stamp">离线快照　截至 <span id="asof">—</span></div></div>
+  <div class="kpis" id="kpis"></div>
+  <div class="horizon" id="horizon"></div>
+  <nav class="tabs" id="tabs">
+  <button class="on" data-p="p1">市场总览</button>
+  <button data-p="p2">城市全景</button>
+  <button data-p="p3">到期日历</button>
+  <button data-p="p4">债券明细</button>
+  <button data-p="p5">口径与财政</button>
+  <button data-p="p6">股权与依据</button>
+</nav>
+  <div id="warning" role="status"></div>
   <section class="page on" id="p1">
-    <div class="kpis" id="kpis"></div>
-    <div class="horizon" id="horizon"></div>
-    <div class="quality" id="quality"></div>
+    <div class="charts">
+      <div class="card"><h3>未来 24 个月到期分布<small id="peak"></small></h3><div id="c-month" class="chart"></div></div>
+      <div class="card"><h3>省级存量排名<small>前 15 位 · 亿元</small></h3><div id="c-prov" tabindex="0" aria-label="省级存量排名"></div></div>
+    </div>
+
+  </section>
+  <section class="page" id="p5">
     <div class="card"><h3>口径对比 · 点击切换范围</h3>
       <div id="tiers"></div><div class="muted" id="boundary"></div>
     </div>
@@ -211,20 +268,18 @@
       <div id="pressure" style="max-height:268px;overflow:auto"></div>
       <p class="muted">当前筛选的债券按省汇总，地区细分仍以全省数据为分母。缺金额及省份可能低估。仅供研究，不代表政府债务率。
       <a href="https://lecondata.com/ML6/Sheet1_2025%E5%B9%B431%E4%B8%AA%E7%9C%81%E5%9F%9F%E5%9C%B0%E6%96%B9%E8%B4%A2%E6%94%BF%E4%B8%80%E8%88%AC%E5%85%AC%E5%85%B1%E9%A2%84%E7%AE%97%E6%94%B6%E5%85%A5%28%E4%BA%BF%E5%85%83%29_lecondata.html" target="_blank" rel="noopener">预算收入</a> · <a href="https://delab.uibe.edu.cn/docs/2026-04/abbba6bbe4fa433d8d5f3dc85f7a9206.pdf#page=2" target="_blank" rel="noopener">地区 GDP</a></p>
-      <details><summary>数据可信度 · 存续券金额依据与产权覆盖</summary>
+    </div>
+  </section>
+  <section class="page" id="p6">
+      <details open><summary>数据可信度 · 存续券金额依据与产权覆盖</summary>
         <p id="evidence-coverage"></p><p>快照金额不代表当前未偿余额。控制链可能省略未披露的中间层。下列逐券资料仅列有补录依据的记录。</p>
         <div id="proofs" style="max-height:250px;overflow:auto"></div>
       </details>
-      <details><summary>股权穿透 · 查看当前范围的控制链和依据</summary>
+      <details open><summary>股权穿透 · 查看当前范围的控制链和依据</summary>
         <p>由发行人指向最终控制方，括号中为披露的持股百分比。部分资料仅披露实控人。</p>
         <input id="chain-query" placeholder="搜索发行人或控制方"><div id="chains" style="max-height:270px;overflow:auto"></div>
       </details>
-    </div>
-    <div class="charts">
-    <div class="card"><h3>月度到期金额（未来 24 个月，亿元）</h3><div class="chart" id="c-month"></div></div>
-    <div class="card"><h3>省份存量余额 Top 15（亿元）</h3><div class="chart" id="c-prov"></div></div></div>
   </section>
-
   <!-- 城市全景 -->
   <section class="page" id="p2">
     <div class="bar">
@@ -281,6 +336,7 @@
     </div>
   </section>
 
+  <div class="quality" id="quality"></div>
   <details>
     <summary>数据说明与口径</summary>
     <ul>
@@ -294,7 +350,7 @@
     </ul>
   </details>
 </div>
-<footer class="credit">© 2026 孙海天 · sunhaitian@zju.edu.cn · 数据来源于上交所、深交所、中国货币网公开披露，仅供研究参考，不构成投资建议</footer>
+<footer class="credit">© 2026 孙海天 · sunhaitian@zju.edu.cn · 数据来源于上交所、深交所、中国货币网公开披露，仅供研究参考，不构成投资建议</footer></main>
 
 <div class="overlay" id="updOverlay" role="dialog" aria-modal="true" aria-label="更新数据">
   <div class="panel">
@@ -434,28 +490,27 @@ function aggCity(list){
 
 function renderKpis(list, m){
   const share = m.bal ? fmt(100*m.f12/m.bal) + '%' : '—';
+  const provs = new Set(list.map(r => r[3])).size;
+  const cities = new Set(list.map(r => r[4])).size;
   $('#horizon').innerHTML = [
     ['未来 3 个月到期',fmt(m.f3)+' 亿'], ['未来 6 个月到期',fmt(m.f6)+' 亿'],
-    ['一年内到期占比',share], ['存续规模披露率',m.outN ? fmt(m.known/m.outN*100)+'%' : '—']
+    ['覆盖地区',provs+' 省 / '+cities+' 市'], ['存续规模披露率',m.outN ? fmt(m.known/m.outN*100)+'%' : '—']
   ].map(([name,v]) => `<div>${name}<b>${v}</b></div>`).join('');
   const stale = D.oldest && D.oldest < ASOF ? '来源截止日不一致，最早为 ' + dstr(D.oldest) + '。' : '';
   $('#quality').textContent = stale + '存续债券中有 ' + (m.outN-m.known) +
     ' 只缺少发行规模。余额按发行规模估算，假设到期一次还本。到期金额按滚动区间累计。';
-  const provs = new Set(list.map(r => r[3])).size;
-  const cities = new Set(list.map(r => r[4])).size;
+
   const kp = [
-    ['估算存量余额', fmt(m.bal), '亿元'],
-    ['未来 12 个月到期', fmt(m.f12), '亿元'],
-    ['年初至今净融资', (m.yn - m.ym >= 0 ? '+' : '') + fmt(m.yn - m.ym), '亿元'],
-    ['覆盖主体', fmt(m.issuers, 0), '家'],
-    ['存续债券', fmt(m.outN, 0), '只'],
-    ['覆盖范围', `${provs} 省 / ${cities} 市`, '']
+    ['估算存量余额', fmt(m.bal), '亿元', '存续债券　'+fmt(m.outN,0)+' 只'],
+    ['未来 12 个月到期', fmt(m.f12), '亿元', '占估算余额　'+share],
+    ['年初至今净融资', (m.yn - m.ym >= 0 ? '+' : '') + fmt(m.yn - m.ym), '亿元', '累计新发　'+fmt(m.yn)+' 亿'],
+    ['覆盖主体', fmt(m.issuers, 0), '家', '存续主体　'+fmt(m.live,0)+' 家']
   ];
-  $('#kpis').innerHTML = kp.map(([k, v, u]) =>
-    `<div class="kpi"><div class="k">${k}</div><div class="v">${v}<span class="u">${u}</span></div></div>`).join('');
+  $('#kpis').innerHTML = kp.map(([k,v,u,note]) =>
+    `<div class="kpi"><div class="k">${k}</div><div class="v">${v}<span class="u">${u}</span></div><small>${note}</small></div>`).join('');
 }
 
-let chartMonth = null, chartProv = null;
+let chartMonth = null;
 
 function renderMonthChart(list){
   const months = monthKeys(24);
@@ -468,16 +523,18 @@ function renderMonthChart(list){
     const i = idx.get(Math.floor(rp/100));
     if (i !== undefined) vals[i] += amt(r);
   }
+  const peak = Math.max(...vals), at = months[vals.indexOf(peak)];
+  $('#peak').textContent=peak>0 ? '峰值 '+at.y+'.'+String(at.m).padStart(2,'0')+'　·　'+fmt(peak)+' 亿元' : '暂无已知到期金额';
   chartMonth = chartMonth || echarts.init($('#c-month'));
   chartMonth.setOption({
     grid: {left: 12, right: 16, top: 16, bottom: 8, containLabel: true},
     tooltip: {trigger: 'axis', valueFormatter: v => fmt(v) + ' 亿元'},
     xAxis: {type: 'category', data: months.map(m => `${m.y}-${String(m.m).padStart(2,'0')}`),
-      axisLabel: {color: '#6B7280', fontSize: 11}, axisLine: {lineStyle: {color: '#E5EAF2'}}},
-    yAxis: {type: 'value', axisLabel: {color: '#6B7280', fontSize: 11},
+      axisLabel: {color: '#576e6b', fontSize: 11}, axisLine: {lineStyle: {color: '#dce6e3'}}},
+    yAxis: {type: 'value', axisLabel: {color: '#576e6b', fontSize: 11},
       splitLine: {lineStyle: {color: '#F1F4F9'}}},
     series: [{type: 'bar', data: vals, barMaxWidth: 26,
-      itemStyle: {color: '#2F6BFF', borderRadius: [4, 4, 0, 0]}}]
+      itemStyle: {color: p=>p.value===peak?'#e68d44':'#138477', borderRadius: [3, 3, 0, 0]}}]
   }, true);
 }
 
@@ -489,19 +546,11 @@ function renderProvChart(list){
   }
   const arr = [...m.entries()].map(([i, v]) => [D.prov[i], v])
     .sort((a, b) => a[1] - b[1]).slice(-15);
-  chartProv = chartProv || echarts.init($('#c-prov'));
-  chartProv.setOption({
-    grid: {left: 12, right: 64, top: 8, bottom: 8, containLabel: true},
-    tooltip: {trigger: 'axis', axisPointer: {type: 'shadow'}, valueFormatter: v => fmt(v) + ' 亿元'},
-    xAxis: {type: 'value', axisLabel: {color: '#6B7280', fontSize: 11},
-      splitLine: {lineStyle: {color: '#F1F4F9'}}},
-    yAxis: {type: 'category', data: arr.map(x => x[0]),
-      axisLabel: {color: '#4B5563', fontSize: 11}, axisLine: {lineStyle: {color: '#E5EAF2'}}},
-    series: [{type: 'bar', data: arr.map(x => x[1]), barMaxWidth: 18,
-      itemStyle: {color: '#2F6BFF', borderRadius: [0, 4, 4, 0]},
-      label: {show: true, position: 'right', color: '#6B7280', fontSize: 10,
-        formatter: p => fmt(p.value, 0)}}]
-  }, true);
+  const scale=arr.length ? arr[arr.length-1][1] || 1 : 1;
+  $('#c-prov').innerHTML=arr.reverse().map(([name,v])=>
+    `<div class="rank"><span>${esc(name||'未分类')}</span><em><i style="width:${100*v/scale}%"></i></em><b>${fmt(v)}</b></div>`
+  ).join('') || '暂无存续记录';
+  $('#c-prov').scrollTop=0;
 }
 
 function renderCityTable(list){
@@ -545,10 +594,10 @@ function renderCalendar(list){
   const max = Math.max(1, ...rows.flatMap(r => r.v));
   const body = rows.map(r => `<tr><td>${esc(r.city)}</td><td>${esc(r.prov)}</td>${
     r.v.map(v => v > 0
-      ? `<td class="m" style="background:rgba(47,107,255,${(0.08 + 0.72*v/max).toFixed(3)})">${fmt(v, v >= 100 ? 0 : 1)}</td>`
+      ? `<td class="m" style="background:rgba(28,151,130,${(0.08 + 0.72*v/max).toFixed(3)})">${fmt(v, v >= 100 ? 0 : 1)}</td>`
       : `<td class="m zero">—</td>`).join('')}<td><b>${fmt(r.sum)}</b></td></tr>`).join('');
   const totals = months.map((_, i) => rows.reduce((s, r) => s + r.v[i], 0));
-  const foot = `<tr style="font-weight:700;background:#F7F9FC"><td>合计</td><td></td>${
+  const foot = `<tr style="font-weight:700;background:#f3f6f5"><td>合计</td><td></td>${
     totals.map(v => `<td class="m">${fmt(v)}</td>`).join('')}<td>${fmt(totals.reduce((a,b)=>a+b,0))}</td></tr>`;
   $('#t-cal tbody').innerHTML = body + foot;
   return {rows, months, totals};
@@ -635,7 +684,8 @@ function renderAll(){
   renderTiers();
   const list = rows();
   const m = metrics(list);
-  $('#scope').textContent = `筛选后 ${list.length} 只 · ${m.issuers} 家主体`;
+  $('#scope').textContent = `已起息 ${fmt(list.length,0)} 只 · ${fmt(m.issuers,0)} 家主体`;
+  $('#warning').textContent=!list.length?'当前筛选无记录，请调整条件或重置筛选。':S.tier===5?'全部主体含央企、民企和待核实主体。':S.ppn?'PPN 仅覆盖部分公开披露，缺起息日时按发行日代计。':'';
   renderKpis(list, m);
   renderPressure(list);
   if ($('#p1').classList.contains('on')){ renderMonthChart(list); renderProvChart(list); }
@@ -659,6 +709,19 @@ function fillCity(){
   S.city = '';
 }
 
+$('#mobile').onclick=()=>{
+  const open=$('#filters').classList.toggle('show');
+  $('#mobile').setAttribute('aria-expanded',String(open));
+  $('#mobile').textContent=open?'收起':'筛选';
+};
+$('#reset').onclick=()=>{
+  Object.assign(S,{range:24,sortKey:'bal',sortDir:-1,finance:false,checked:false,ppn:false,prov:'',priv:true,basis:'m',kw:''});
+  $('#f-range').value='24'; $('#f-prov').value=''; fillCity();
+  $('#f-basis').value='m'; $('#f-priv').checked=true;
+  for (const id of ['#f-fin','#f-check','#f-ppn']) $(id).checked=false;
+  $('#chain-query').value=''; $('#f-kw').value='';
+  changeTier(4);
+};
 function changeTier(tier){
   S.tier=tier;
   $('#f-tier').value=String(tier);
@@ -691,7 +754,7 @@ document.querySelectorAll('#tabs button').forEach(btn => btn.addEventListener('c
   document.querySelectorAll('.page').forEach(p => p.classList.remove('on'));
   btn.classList.add('on');
   $('#' + btn.dataset.p).classList.add('on');
-  if (btn.dataset.p === 'p1'){ renderMonthChart(rows()); renderProvChart(rows()); chartMonth.resize(); chartProv.resize(); }
+  if (btn.dataset.p === 'p1'){ renderMonthChart(rows()); renderProvChart(rows()); chartMonth.resize(); }
   if (btn.dataset.p === 'p2') renderCityTable(rows());
   if (btn.dataset.p === 'p3') calCache = renderCalendar(rows());
   if (btn.dataset.p === 'p4') renderBonds(rows());
@@ -742,7 +805,7 @@ fillCity();
 renderAll();
 window.addEventListener('resize', () => {
   if (chartMonth) chartMonth.resize();
-  if (chartProv) chartProv.resize();
+
 });
 
 /* --- 一键更新：与本地 update_server.py 通信 --- */

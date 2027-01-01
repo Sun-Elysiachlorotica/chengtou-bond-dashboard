@@ -16,7 +16,7 @@ import urllib.request
 import webbrowser
 from pathlib import Path
 
-MARKER = Path(tempfile.gettempdir()) / "chengtou_bond_app_v40.port"
+MARKER = Path(tempfile.gettempdir()) / "chengtou_bond_app_v41.port"
 
 
 def resource_dir() -> Path:
@@ -107,13 +107,13 @@ def main() -> None:
         "--theme.base",
         "light",
         "--theme.primaryColor",
-        "#2F6BFF",
+        "#08796C",
         "--theme.backgroundColor",
-        "#FFFFFF",
+        "#F3F6F5",
         "--theme.secondaryBackgroundColor",
-        "#F7F9FC",
+        "#FFFFFF",
         "--theme.textColor",
-        "#1F2937",
+        "#152E31",
     ]
 
     from streamlit.web import cli as stcli
